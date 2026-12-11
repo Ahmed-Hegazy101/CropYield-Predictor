@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import joblib
-import os
+from pathlib import Path
 
 st.set_page_config(
     page_title="CropYield Predictor | ML Decision Support",
@@ -31,33 +31,91 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-MODEL_PATH = "model/yield_model.joblib"
+# Find the exported model whether it is beside app.py or nested in
+# notebook/artifact, notebooks/artifacts, artifact, or artifacts folders.
+APP_DIR = Path(__file__).resolve().parent
+MODEL_FILENAMES = (
+    "crop_yield_prediction_pipeline.joblib",
+    "crop_yield_model.joblib",
+)
+MODEL_CANDIDATES = []
+for root in (APP_DIR, APP_DIR.parent):
+    for folder in ("artifact", "artifacts", "notebook/artifact", "notebook/artifacts",
+                   "notebooks/artifact", "notebooks/artifacts"):
+        for filename in MODEL_FILENAMES:
+            MODEL_CANDIDATES.append(root / folder / filename)
+    for filename in MODEL_FILENAMES:
+        MODEL_CANDIDATES.append(root / filename)
 
 @st.cache_resource
 def load_model():
-    if os.path.exists(MODEL_PATH):
-        return joblib.load(MODEL_PATH), True
-    return None, False
+    model_path = next((path for path in MODEL_CANDIDATES if path.is_file()), None)
+    # Fallback: search subfolders of the app directory and its parent.
+    if model_path is None:
+        for root in (APP_DIR, APP_DIR.parent):
+            for filename in MODEL_FILENAMES:
+                matches = root.glob(f"**/{filename}")
+                model_path = next((candidate for candidate in matches if candidate.is_file()), None)
+                if model_path is not None:
+                    break
+            if model_path is not None:
+                break
+    if model_path is None:
+        return None, None, None
 
-model, is_real_model = load_model()
+    artifact = joblib.load(model_path)
+    if isinstance(artifact, dict) and "model" in artifact:
+        trained_model = artifact["model"]
+        feature_columns = artifact.get("features")
+        target_unit = artifact.get("target_unit", "hg/ha")
+    else:
+        trained_model = artifact
+        feature_columns = None
+        target_unit = "hg/ha"
 
-# عدّل القوائم دي لتطابق القيم الموجودة في الداتا سيت عندكم
-ITEMS = ["Wheat", "Maize", "Potatoes", "Rice, paddy", "Soybeans", "Cassava"]
-AREAS = ["Egypt", "India", "Brazil", "United States", "France"]
+    return trained_model, feature_columns, target_unit
+
+model, MODEL_FEATURES, TARGET_UNIT = load_model()
+is_real_model = model is not None
+
+
+ITEMS = [
+    "Cassava", "Maize", "Plantains and others", "Potatoes", "Rice, paddy",
+    "Sorghum", "Soybeans", "Sweet potatoes", "Wheat", "Yams"
+]
+AREAS = ['Albania', 'Algeria', 'Angola', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas',
+          'Bahrain', 'Bangladesh', 'Belarus', 'Belgium', 'Botswana', 'Brazil', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cameroon', 'Canada', 'Central African Republic',
+            'Chile', 'Colombia', 'Croatia', 'Denmark', 'Dominican Republic', 'Ecuador', 'Egypt', 'El Salvador', 'Eritrea', 'Estonia', 'Finland', 'France', 'Germany', 'Ghana',
+              'Greece', 'Guatemala', 'Guinea', 'Guyana', 'Haiti', 'Honduras', 'Hungary', 'India', 'Indonesia', 'Iraq', 'Ireland', 'Italy', 'Jamaica', 'Japan', 'Kazakhstan',
+                'Kenya', 'Latvia', 'Lebanon', 'Lesotho', 'Libya', 'Lithuania', 'Madagascar', 'Malawi', 'Malaysia', 'Mali', 'Mauritania', 'Mauritius', 'Mexico', 'Montenegro',
+                  'Morocco', 'Mozambique', 'Namibia', 'Nepal', 'Netherlands', 'New Zealand', 'Nicaragua', 'Niger', 'Norway', 'Pakistan', 'Papua New Guinea', 'Peru', 'Poland',
+                    'Portugal', 'Qatar', 'Romania', 'Rwanda', 'Saudi Arabia', 'Senegal', 'Slovenia', 'South Africa', 'Spain', 'Sri Lanka', 'Sudan','Suriname', 'Sweden',
+                    'Switzerland', 'Tajikistan', 'Thailand', 'Tunisia', 'Turkey', 'Uganda', 'Ukraine', 'United Kingdom', 'Uruguay', 'Zambia', 'Zimbabwe']
+
+
+# internally so users do not need to enter it in the app.
+REFERENCE_YEAR = 2013
 
 def predict_yield(item, area, avg_temp, pesticides_tonnes, rainfall):
-    if is_real_model:
-        input_df = pd.DataFrame([{
-            "Item": item,
-            "Area": area,
-            "avg_temp": avg_temp,
-            "pesticides_tonnes": pesticides_tonnes,
-            "average_rain_fall_mm_per_year": rainfall
-        }])
-        return float(model.predict(input_df)[0])
-    else:
-        score = 3500 + (rainfall * 0.4) - (pesticides_tonnes * 0.002) - abs(avg_temp - 22) * 40
-        return round(max(score, 500), 1)
+    if not is_real_model:
+        raise RuntimeError("The trained model artifact was not found. No preview/fake predictions are generated.")
+
+    input_values = {
+        "Area": area,
+        "Item": item,
+        "Year": REFERENCE_YEAR,
+        "average_rain_fall_mm_per_year": rainfall,
+        "pesticides_tonnes": pesticides_tonnes,
+        "avg_temp": avg_temp,
+    }
+    # Match the exact feature order saved with the trained notebook pipeline.
+    input_columns = MODEL_FEATURES or list(input_values.keys())
+    missing = [column for column in input_columns if column not in input_values]
+    if missing:
+        raise ValueError(f"The model requires input features that this app does not provide: {missing}")
+
+    input_df = pd.DataFrame([{column: input_values[column] for column in input_columns}])
+    return float(model.predict(input_df)[0])
 
 st.markdown("""
 <div class="main-header">
@@ -68,7 +126,12 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 if not is_real_model:
-    st.warning("⚠️ Running in preview mode (`model/yield_model.joblib` not found yet). Run the export cell in your notebook to save the model.")
+    st.error(
+        "Trained model file not found. The notebook must first export "
+        "`crop_yield_prediction_pipeline.joblib`. The app searched beside app.py "
+        "and inside nested artifact/artifacts and notebook/notebooks folders. "
+        "Check the filename and folder location."
+    )
 
 left_col, right_col = st.columns([1.05, 1.15], gap="large")
 
@@ -91,15 +154,18 @@ with right_col:
     st.markdown("#### ✨ Yield Prediction & Crop Comparison")
 
     errors = []
-    if avg_temp < -5 or avg_temp > 50:
-        errors.append("Average temperature is outside a realistic agricultural range (-5°C to 50°C).")
-    if rainfall == 0 and selected_item in ["Rice, paddy", "Maize"]:
-        errors.append(f"Warning: 0 mm rainfall is critical for {selected_item} without supplemental irrigation.")
+    if is_real_model:
+        if avg_temp < -5 or avg_temp > 50:
+            errors.append("Average temperature is outside a realistic agricultural range (-5°C to 50°C).")
+        if rainfall == 0 and selected_item in ["Rice, paddy", "Maize"]:
+            errors.append(f"Warning: 0 mm rainfall is critical for {selected_item} without supplemental irrigation.")
 
-    if errors:
+    if not is_real_model:
+        st.info("Load the trained model artifact to enable crop ranking.")
+    elif errors:
         for e in errors:
             st.error(e)
-    else:
+    elif submitted:
         rows = []
         for crop_name in ITEMS:
             val = predict_yield(crop_name, area, avg_temp, pesticides, rainfall)
@@ -131,10 +197,10 @@ with right_col:
         st.markdown("##### 🔍 Key Drivers (Permutation Importance)")
         st.markdown(
             "- **Crop type (`Item`)** and **location (`Area`)** have the strongest impact on expected yield in validation.\n"
-            f"- Current inputs: **Temp = {avg_temp}°C**, **Rainfall = {rainfall} mm/yr**, **Pesticides = {pesticides:,.0f} t**."
+            f"- Current inputs: **Temp = {avg_temp}°C**, **Rainfall = {rainfall} mm/yr**, **Pesticides = {pesticides:,.0f} t**. (The model uses reference year {REFERENCE_YEAR} internally.)"
         )
 
-        st.markdown("##### 📊 Crops Comparison")
+        st.markdown(f"##### 📊 Ranking of all 10 crops ({TARGET_UNIT})")
         max_val = max(df_res["Predicted Yield"].max(), 1.0)
         for idx, r in df_res.iterrows():
             c1_n, c2_b, c3_v = st.columns([1.3, 2.4, 1.3])

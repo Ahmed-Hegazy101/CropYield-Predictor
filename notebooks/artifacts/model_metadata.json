@@ -1,0 +1,35 @@
+{
+  "model_name": "Extra Trees depth=None, leaf=2",
+  "target": "hg/ha_yield",
+  "target_unit": "hg/ha",
+  "features": [
+    "Area",
+    "Item",
+    "average_rain_fall_mm_per_year",
+    "pesticides_tonnes",
+    "avg_temp"
+  ],
+  "categorical_features": [
+    "Area",
+    "Item"
+  ],
+  "numerical_features": [
+    "average_rain_fall_mm_per_year",
+    "pesticides_tonnes",
+    "avg_temp"
+  ],
+  "training_years": [
+    1990,
+    2010
+  ],
+  "test_years": [
+    2011,
+    2013
+  ],
+  "validation_r2": 0.9199866878335445,
+  "validation_mae_hg_ha": 12240.623130080094,
+  "test_r2": 0.909672749371695,
+  "test_mae_hg_ha": 13760.154505246115,
+  "test_rmse_hg_ha": 26514.96537517276,
+  "random_state": 42
+}
