@@ -197,7 +197,7 @@ with right_col:
         st.markdown("##### 🔍 Key Drivers (Permutation Importance)")
         st.markdown(
             "- **Crop type (`Item`)** and **location (`Area`)** have the strongest impact on expected yield in validation.\n"
-            f"- Current inputs: **Temp = {avg_temp}°C**, **Rainfall = {rainfall} mm/yr**, **Pesticides = {pesticides:,.0f} t**. (The model uses reference year {REFERENCE_YEAR} internally.)"
+            f"- Current inputs: **Temp = {avg_temp}°C**, **Rainfall = {rainfall} mm/yr**, **Pesticides = {pesticides:,.0f} t**."
         )
 
         st.markdown(f"##### 📊 Ranking of all 10 crops ({TARGET_UNIT})")
