@@ -27,7 +27,7 @@
     2013
   ],
   "validation_r2": 0.9199866878335445,
-  "validation_mae_hg_ha": 12240.623130080094,
+  "validation_mae_hg_ha": 12240.623130080096,
   "test_r2": 0.909672749371695,
   "test_mae_hg_ha": 13760.154505246115,
   "test_rmse_hg_ha": 26514.96537517276,

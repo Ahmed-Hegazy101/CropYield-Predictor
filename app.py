@@ -80,7 +80,7 @@ is_real_model = model is not None
 
 
 ITEMS = [
-    "Cassava", "Maize", "Plantains and others", "Potatoes", "Rice, paddy",
+    "Cassava", "Maize", "Plantains", "Potatoes", "Rice, paddy",
     "Sorghum", "Soybeans", "Sweet potatoes", "Wheat", "Yams"
 ]
 AREAS = ['Albania', 'Algeria', 'Angola', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas',
@@ -138,7 +138,7 @@ left_col, right_col = st.columns([1.05, 1.15], gap="large")
 with left_col:
     st.markdown("#### 🌱 Field & Climate Inputs")
     with st.form("yield_form"):
-        selected_item = st.selectbox("Crop (Item)", ITEMS)
+        # selected_item = st.selectbox("Crop (Item)", ITEMS)
         area = st.selectbox("Area / Region", AREAS)
 
         c1, c2 = st.columns(2)
@@ -157,8 +157,8 @@ with right_col:
     if is_real_model:
         if avg_temp < -5 or avg_temp > 50:
             errors.append("Average temperature is outside a realistic agricultural range (-5°C to 50°C).")
-        if rainfall == 0 and selected_item in ["Rice, paddy", "Maize"]:
-            errors.append(f"Warning: 0 mm rainfall is critical for {selected_item} without supplemental irrigation.")
+        # if rainfall == 0 and selected_item in ["Rice, paddy", "Maize"]:
+        #     errors.append(f"Warning: 0 mm rainfall is critical for {selected_item} without supplemental irrigation.")
 
     if not is_real_model:
         st.info("Load the trained model artifact to enable crop ranking.")
@@ -174,7 +174,7 @@ with right_col:
         df_res = pd.DataFrame(rows).sort_values(by="Predicted Yield", ascending=False).reset_index(drop=True)
         top_item = df_res.iloc[0]["Item"]
         top_yield = df_res.iloc[0]["Predicted Yield"]
-        chosen_yield = df_res[df_res["Item"] == selected_item]["Predicted Yield"].values[0]
+        # chosen_yield = df_res[df_res["Item"] == selected_item]["Predicted Yield"].values[0]
 
         st.markdown(f"""
         <div class="best-card">
@@ -188,9 +188,7 @@ with right_col:
                     <h2 style="margin:4px 0;">{top_yield:,.1f}</h2>
                 </div>
             </div>
-            <p style="margin:8px 0 0 0; font-size:13px; color:#2E3833;">
-                ➔ Selected crop (<b>{selected_item}</b>) predicted yield: <b>{chosen_yield:,.1f}</b> under current inputs.
-            </p>
+           
         </div>
         """, unsafe_allow_html=True)
 
