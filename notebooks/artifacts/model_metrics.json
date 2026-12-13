@@ -1,0 +1,38 @@
+{
+  "validation_metrics": {
+    "train": {
+      "R2": 0.91800403181354,
+      "MAE_kg_ha": 217.6650812477344,
+      "RMSE_kg_ha": 414.2511928251536
+    },
+    "validation": {
+      "R2": 0.8360261988335834,
+      "MAE_kg_ha": 253.37213341779756,
+      "RMSE_kg_ha": 638.9270055242372
+    },
+    "R2_gap": 0.08197783297995653
+  },
+  "test_metrics": {
+    "R2": 0.8623199955530676,
+    "MAE_kg_ha": 320.3593547365162,
+    "RMSE_kg_ha": 645.2858136696925
+  },
+  "validation_split": "Train 1966-2004, validation 2005-2010",
+  "test_split": "Fit 1966-2010, test 2011-2017 (sequential one-year-ahead backtest)",
+  "parameters": {
+    "objective": "tweedie",
+    "tweedie_variance_power": 1.2,
+    "n_estimators": 236,
+    "learning_rate": 0.03,
+    "num_leaves": 15,
+    "min_child_samples": 150,
+    "reg_lambda": 25.0,
+    "reg_alpha": 0.5,
+    "colsample_bytree": 0.9,
+    "subsample": 0.9,
+    "max_bin": 127,
+    "random_state": 42,
+    "n_jobs": -1,
+    "verbosity": -1
+  }
+}
