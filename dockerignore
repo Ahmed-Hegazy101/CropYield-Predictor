@@ -1,0 +1,10 @@
+.git
+.venv
+.venv-fastapi
+__pycache__
+*.pyc
+.env
+backend/crop_yield.sqlite3
+tests
+notebooks/*.ipynb
+*.pdf
