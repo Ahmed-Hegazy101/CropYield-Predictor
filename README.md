@@ -23,6 +23,97 @@ The source files stay at these paths:
 - `notebooks/artifacts/model_metrics.json`
 - `notebooks/data/crop_yield_dataset.csv`
 
+## Run with Docker
+
+The fastest way to run the complete application — FastAPI backend,
+frontend, and the saved LightGBM model — is with Docker. No local Python
+installation is required.
+
+### 1. Create your environment file
+
+Copy the example file and fill in your own values:
+
+```bash
+cp .env.example .env
+```
+
+Generate a secret key and paste it as `APP_SECRET` in `.env`:
+
+```bash
+openssl rand -hex 32
+```
+
+For local development, `APP_ENV=development` is enough; email
+verification codes are printed in the container logs. For a public
+deployment, use `APP_ENV=production`, serve the app over HTTPS, and
+configure the `SMTP_*` variables so verification emails can be sent.
+
+Never commit your `.env` file.
+
+### 2. Build the image
+
+```bash
+docker build -t cropyield .
+```
+
+### 3. Run the container
+
+```bash
+docker volume create cropyield-data
+docker run -d \
+  --name cropyield \
+  --restart unless-stopped \
+  -p 8000:8000 \
+  --env-file .env \
+  -v cropyield-data:/data \
+  cropyield
+```
+
+The named volume stores the SQLite database (accounts and prediction
+history), so your data survives container restarts and rebuilds.
+
+### 4. Verify
+
+```bash
+curl http://127.0.0.1:8000/api/health
+```
+
+Expected response:
+
+```json
+{ "status": "ok", "model_loaded": true }
+```
+
+Then open the application at <http://127.0.0.1:8000>. Interactive API
+documentation is available at <http://127.0.0.1:8000/docs>.
+
+### Updating
+
+After changing code or dependencies, rebuild the image and recreate the
+container. Changing only `.env` does not require a rebuild — recreate
+the container so it reads the new values:
+
+```bash
+docker build -t cropyield .
+docker rm -f cropyield
+docker run -d \
+  --name cropyield \
+  --restart unless-stopped \
+  -p 8000:8000 \
+  --env-file .env \
+  -v cropyield-data:/data \
+  cropyield
+```
+
+### Useful commands
+
+```bash
+docker logs -f cropyield
+docker ps --filter name=cropyield
+docker stop cropyield
+docker start cropyield
+```
+
 ## Run on Windows (PowerShell)
 
 From the project root:
@@ -72,8 +163,12 @@ Example response excerpt from the baseline fixture (the API returns all 21 ranki
   "predicted_yield": 7950.0420443091925,
   "unit": "kg/ha",
   "rankings": [
-    {"crop": "Sugarcane", "predicted_yield": 7950.0420443091925, "unit": "kg/ha"},
-    {"crop": "Rice", "predicted_yield": 2919.096244318761, "unit": "kg/ha"}
+    {
+      "crop": "Sugarcane",
+      "predicted_yield": 7950.0420443091925,
+      "unit": "kg/ha"
+    },
+    { "crop": "Rice", "predicted_yield": 2919.096244318761, "unit": "kg/ha" }
   ]
 }
 ```
