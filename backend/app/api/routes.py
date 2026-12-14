@@ -18,8 +18,8 @@ from backend.app.schemas.prediction import PredictionRequest, PredictionResponse
 
 
 router = APIRouter(prefix="/api")
-auth_router = APIRouter(prefix="/api/auth")
-billing_router = APIRouter(prefix="/api/billing")
+auth_router = APIRouter(prefix="/auth")
+billing_router = APIRouter(prefix="/billing")
 
 
 def current_user(request: Request) -> dict:
