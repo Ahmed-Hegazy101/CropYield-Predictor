@@ -122,6 +122,17 @@
               <p class="range-note">Numeric limits reflect values observed in the project dataset.</p>
               <button class="predict-button" id="predict-button" type="submit" disabled><span>Predict &amp; compare crops</span><span aria-hidden="true">→</span></button>
               <p class="privacy-note"><span aria-hidden="true">✓</span> Your prediction is saved to your private history.</p>
+              <section class="scenario-builder" aria-labelledby="scenario-title">
+                <div class="scenario-builder-heading">
+                  <div><h3 id="scenario-title">Compare field conditions</h3><p>Save a set of conditions, adjust the inputs, then save another to compare their crop estimates.</p></div>
+                </div>
+                <div class="scenario-actions">
+                  <button class="secondary-button" id="add-scenario-button" type="button" disabled>Add current conditions</button>
+                  <button class="predict-button" id="compare-scenarios-button" type="button" disabled>Compare scenarios</button>
+                </div>
+                <p class="scenario-limit">Compare 2–4 scenarios. Each scenario prediction is saved separately to your private history.</p>
+                <div id="scenario-list" class="scenario-list" aria-live="polite"></div>
+              </section>
             </form>
           </section>
           <section class="panel results-panel" aria-labelledby="results-title">

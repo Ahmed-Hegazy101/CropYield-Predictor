@@ -80,6 +80,8 @@ Example response excerpt from the baseline fixture (the API returns all 21 ranki
 
 Scenario overrides are optional. Accepted keys are `temperature`, `rainfall`, `humidity`, `soil_type`, `ph`, `nitrogen`, `phosphorus`, `potassium`, `fertilizer`, and `pesticide`. Numeric ranges are checked against the observed dataset values. Unknown fields, non-finite numbers, unsupported categories, and out-of-range values are rejected.
 
+In the dashboard, use **Compare field conditions** to save the current inputs, change one or more conditions, and save another scenario. Compare two to four scenarios to see each scenario's recommended crop and a side-by-side yield table for every supported crop. Each scenario is recorded as a separate prediction in your private history.
+
 ## Tests
 
 Activate the environment with the backend dependencies installed, then run:

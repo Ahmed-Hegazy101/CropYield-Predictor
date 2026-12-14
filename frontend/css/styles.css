@@ -91,6 +91,27 @@ button, input, select { font: inherit; }
 .verify-card .predict-button { margin-top: 5px; }
 .dev-code-note { margin: 14px 0; padding: 9px 11px; border-radius: 7px; background: var(--field); text-align: left; }
 .secondary-button { min-height: 42px; border: 1px solid var(--line); border-radius: 9px; background: var(--field); color: var(--ink); font-weight: 650; cursor: pointer; }
+.secondary-button:hover:not(:disabled) { border-color: var(--green); color: var(--green-dark); }
+.secondary-button:disabled { opacity: .62; cursor: not-allowed; }
+.scenario-builder { margin-top: 21px; padding-top: 18px; border-top: 1px solid var(--line); }
+.scenario-builder h3 { margin: 0; font-size: 14px; }
+.scenario-builder-heading p, .scenario-limit { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.scenario-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 13px; }
+.scenario-actions .predict-button { min-height: 42px; margin: 0; padding: 8px; font-size: 12px; }
+.scenario-actions .secondary-button { padding: 8px; font-size: 12px; }
+.scenario-limit { margin-top: 9px; }
+.scenario-list { display: grid; gap: 8px; margin-top: 12px; }
+.scenario-card { padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fbfdfb; }
+.scenario-card-heading { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.scenario-card-heading > div { display: grid; gap: 3px; }
+.scenario-card-heading strong { color: var(--green-dark); font-size: 12px; }
+.scenario-card-heading span { color: var(--muted); font-size: 11px; }
+.scenario-remove { flex: none; }
+.scenario-card details { margin-top: 8px; color: #455248; font-size: 11px; }
+.scenario-card summary { color: var(--green-dark); font-weight: 600; cursor: pointer; }
+.scenario-inputs { display: grid; grid-template-columns: minmax(100px, .7fr) 1fr; gap: 4px 10px; margin: 9px 0 0; }
+.scenario-inputs dt { color: var(--muted); }
+.scenario-inputs dd { margin: 0; overflow-wrap: anywhere; }
 
 .page-shell { width: min(1200px, calc(100% - 40px)); margin: 0 auto; padding: 32px 0 24px; }
 .intro { max-width: 690px; margin: 0 auto 28px; text-align: center; }
@@ -158,6 +179,24 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 40px); letter-spacing: -1.5px; line-
 .ranking-header p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
 .ranking-unit { color: var(--muted); font-size: 10px; text-transform: uppercase; }
 .ranking-list { display: grid; gap: 11px; max-height: 450px; overflow: auto; padding-right: 4px; }
+.scenario-results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 9px; margin: 18px 0 22px; }
+.scenario-result-card { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: #f1f6ee; }
+.scenario-result-card .result-kicker { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; }
+.scenario-result-card h3 { overflow: hidden; margin: 8px 0 0; color: var(--green-dark); font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.scenario-result-yield { margin: 5px 0 0; font-size: 19px; font-weight: 750; white-space: nowrap; }
+.scenario-result-yield small { color: var(--muted); font-size: 10px; font-weight: 400; }
+.scenario-result-caption { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+.scenario-table-heading { margin-top: 8px; }
+.comparison-table-wrap { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 9px; }
+.comparison-table { width: 100%; border-collapse: collapse; font-size: 11px; white-space: nowrap; }
+.comparison-table caption { padding: 9px; color: var(--muted); text-align: left; }
+.comparison-table th, .comparison-table td { min-width: 95px; padding: 9px 11px; border-top: 1px solid #e6ece5; text-align: right; }
+.comparison-table thead th { position: sticky; top: 0; z-index: 1; background: #edf5eb; color: #36443a; font-weight: 700; }
+.comparison-table thead th:first-child, .comparison-table tbody th { position: sticky; left: 0; z-index: 2; background: var(--surface); text-align: left; }
+.comparison-table thead th:first-child { z-index: 3; background: #edf5eb; }
+.comparison-table thead th small { display: block; max-width: 170px; overflow: hidden; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 400; text-overflow: ellipsis; }
+.comparison-table tbody th { font-weight: 600; }
+.comparison-table .comparison-best { background: #e6f7e9; color: var(--green-dark); font-weight: 750; }
 .ranking-row { display: grid; grid-template-columns: 30px minmax(70px, .8fr) minmax(100px, 1fr) auto; gap: 9px; align-items: center; }
 .rank-number { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; background: #edf2eb; color: #465248; font-size: 11px; font-weight: 700; }
 .ranking-row:first-child .rank-number { background: var(--green); color: white; }
@@ -209,6 +248,8 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 40px); letter-spacing: -1.5px; line-
   .auth-card { padding: 23px 18px; border-radius: 14px; }
   .auth-intro { font-size: 12px; }
   .quota-summary { align-items: start; flex-direction: column; }
+  .scenario-actions { grid-template-columns: 1fr; }
+  .scenario-actions .predict-button { margin-top: 0; }
   .history-heading { flex-direction: column; }
   .history-date { text-align: left; }
   .history-ranking { columns: 1; }
