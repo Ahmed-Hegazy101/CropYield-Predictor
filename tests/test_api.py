@@ -1,0 +1,239 @@
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.app.main import create_app
+
+
+FIXTURE_PATH = Path(__file__).parent / "fixtures" / "baseline.json"
+BASELINES = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["cases"]
+INPUT_KEYS = {
+    "Temperature": "temperature",
+    "Rainfall": "rainfall",
+    "Humidity": "humidity",
+    "pH": "ph",
+    "Nitrogen": "nitrogen",
+    "Phosphorus": "phosphorus",
+    "Potassium": "potassium",
+    "Fertilizer": "fertilizer",
+    "Pesticide": "pesticide",
+}
+
+
+@pytest.fixture(scope="module")
+def client(tmp_path_factory):
+    codes = {}
+    test_app = create_app(
+        database_path=tmp_path_factory.mktemp("cropyield-api") / "users.sqlite3",
+        verification_sender=lambda email, code: codes.__setitem__(email, code),
+        free_prediction_limit=50,
+    )
+    with TestClient(test_app) as test_client:
+        email = "model-tests@example.test"
+        test_client.post(
+            "/api/auth/signup",
+            json={
+                "full_name": "Model Test User",
+                "email": email,
+                "password": "TestPassword123",
+                "confirm_password": "TestPassword123",
+                "terms_accepted": True,
+            },
+        )
+        verified = test_client.post(
+            "/api/auth/verify-email", json={"email": email, "code": codes[email]}
+        )
+        assert verified.status_code == 200
+        yield test_client
+
+
+def test_health_reports_loaded_model(client):
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "model_loaded": True}
+
+
+def test_frontend_is_served_by_the_same_app(client):
+    page = client.get("/")
+    stylesheet = client.get("/css/styles.css")
+    favicon = client.get("/favicon.svg")
+    assert page.status_code == 200
+    assert "CropYield Predictor" in page.text
+    assert stylesheet.status_code == 200
+    assert "--green:" in stylesheet.text
+    assert favicon.status_code == 200
+
+
+def test_metadata_matches_saved_categories(client):
+    response = client.get("/api/metadata")
+    assert response.status_code == 200
+    metadata = response.json()
+    assert metadata["target"] == "Yield"
+    assert metadata["target_unit"] == "kg/ha"
+    assert len(metadata["region_options"]) == 309
+    assert len(metadata["crop_options"]) == 21
+    soil_field = next(field for field in metadata["input_fields"] if field["key"] == "soil_type")
+    assert len(soil_field["options"]) == 6
+    assert len(metadata["region_defaults"]) == 309
+
+
+def test_valid_prediction_returns_all_ranked_crops(client):
+    baseline = BASELINES[0]
+    response = client.post(
+        "/api/predict",
+        json={"region": baseline["input"]["region"]},
+    )
+    assert response.status_code == 200
+    result = response.json()
+    assert result["unit"] == "kg/ha"
+    assert len(result["rankings"]) == 21
+    assert result["recommended_crop"] == result["rankings"][0]["crop"]
+    assert result["predicted_yield"] == result["rankings"][0]["predicted_yield"]
+
+
+@pytest.mark.parametrize("baseline", BASELINES, ids=lambda case: case["id"])
+def test_predictions_match_notebook_baselines(client, baseline):
+    inputs = {
+        api_key: baseline["input"][feature]
+        for feature, api_key in INPUT_KEYS.items()
+    }
+    response = client.post(
+        "/api/predict",
+        json={"region": baseline["input"]["region"], "inputs": inputs},
+    )
+    assert response.status_code == 200
+    actual = response.json()["rankings"]
+    expected = baseline["predictions"]
+    assert [row["crop"] for row in actual] == [row["crop"] for row in expected]
+    for actual_row, expected_row in zip(actual, expected, strict=True):
+        assert actual_row["predicted_yield"] == pytest.approx(
+            expected_row["prediction"], rel=1e-7, abs=1e-6
+        )
+
+
+def test_invalid_region_is_rejected(client):
+    response = client.post("/api/predict", json={"region": "Nile Delta / North Region"})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid_prediction_input"
+
+
+def test_unknown_request_fields_are_rejected(client):
+    response = client.post(
+        "/api/predict",
+        json={"region": BASELINES[0]["input"]["region"], "unexpected": 1},
+    )
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "validation_error"
+
+
+def test_non_finite_input_is_rejected(client):
+    response = client.post(
+        "/api/predict",
+        content=(
+            '{"region": '
+            + json.dumps(BASELINES[0]["input"]["region"])
+            + ', "inputs": {"temperature": NaN}}'
+        ),
+        headers={"content-type": "application/json"},
+    )
+    assert response.status_code == 422
+
+
+def test_out_of_training_range_is_rejected(client):
+    response = client.post(
+        "/api/predict",
+        json={
+            "region": BASELINES[0]["input"]["region"],
+            "inputs": {"temperature": 999},
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_authentication_and_verification_flow(tmp_path_factory):
+    codes = {}
+    test_app = create_app(
+        database_path=tmp_path_factory.mktemp("cropyield-auth") / "users.sqlite3",
+        verification_sender=lambda email, code: codes.__setitem__(email, code),
+    )
+    with TestClient(test_app) as test_client:
+        assert test_client.get("/api/auth/me").status_code == 401
+        email = "nadia@example.test"
+        payload = {
+            "full_name": "Nadia Mansour",
+            "email": email,
+            "password": "StrongPassword123",
+            "confirm_password": "StrongPassword123",
+            "terms_accepted": True,
+        }
+        assert test_client.post("/api/auth/signup", json=payload).status_code == 201
+        assert test_client.post(
+            "/api/auth/login", json={"email": email, "password": payload["password"]}
+        ).status_code == 403
+        assert test_client.post(
+            "/api/auth/verify-email", json={"email": email, "code": "000000"}
+        ).status_code == 400
+        verified = test_client.post(
+            "/api/auth/verify-email", json={"email": email, "code": codes[email]}
+        )
+        assert verified.status_code == 200
+        assert verified.json()["user"]["verified"] is True
+        assert test_client.get("/api/auth/me").status_code == 200
+        assert test_client.get("/api/metadata").status_code == 200
+        assert test_client.post("/api/auth/logout").status_code == 200
+        assert test_client.get("/api/auth/me").status_code == 401
+
+
+def test_history_is_private_and_records_prediction(client):
+    response = client.post("/api/predict", json={"region": BASELINES[0]["input"]["region"]})
+    assert response.status_code == 200
+    history = client.get("/api/history")
+    assert history.status_code == 200
+    payload = history.json()
+    assert payload["total"] >= 1
+    item = payload["items"][0]
+    assert item["region"] == BASELINES[0]["input"]["region"]
+    assert item["inputs"]["Temperature"] == BASELINES[0]["input"]["Temperature"]
+    assert item["result"]["recommended_crop"] == response.json()["recommended_crop"]
+    assert item["created_at"]
+
+
+def test_free_quota_and_demo_upgrade(tmp_path_factory):
+    codes = {}
+    test_app = create_app(
+        database_path=tmp_path_factory.mktemp("cropyield-quota") / "users.sqlite3",
+        verification_sender=lambda email, code: codes.__setitem__(email, code),
+        free_prediction_limit=2,
+    )
+    with TestClient(test_app) as test_client:
+        email = "quota@example.test"
+        test_client.post(
+            "/api/auth/signup",
+            json={
+                "full_name": "Quota User",
+                "email": email,
+                "password": "QuotaPassword123",
+                "confirm_password": "QuotaPassword123",
+                "terms_accepted": True,
+            },
+        )
+        verified = test_client.post(
+            "/api/auth/verify-email", json={"email": email, "code": codes[email]}
+        )
+        assert verified.status_code == 200
+        request_body = {"region": BASELINES[0]["input"]["region"]}
+        assert test_client.post("/api/predict", json=request_body).status_code == 200
+        assert test_client.post("/api/predict", json=request_body).status_code == 200
+        limited = test_client.post("/api/predict", json=request_body)
+        assert limited.status_code == 402
+        assert limited.json()["error"]["code"] == "upgrade_required"
+        assert test_client.get("/api/history").json()["total"] == 2
+        upgraded = test_client.post(
+            "/api/billing/demo-upgrade", json={"payment_method": "mobile_wallet_demo"}
+        )
+        assert upgraded.status_code == 200
+        assert upgraded.json()["payment_collected"] is False
+        assert test_client.get("/api/auth/me").json()["quota"]["remaining"] is None
+        assert test_client.post("/api/predict", json=request_body).status_code == 200

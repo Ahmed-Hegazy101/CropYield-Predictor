@@ -1,166 +1,95 @@
-# Crop Yield Prediction — Project Guide
+# CropYield Predictor
 
-## Project overview
+## Overview
 
-This project predicts crop yield using historical country/crop data and environmental information. It combines a trained scikit-learn machine-learning pipeline with a Streamlit web interface.
+This project serves the saved LightGBM crop-yield model through a FastAPI backend and a responsive, dependency-free web frontend. The backend reads the existing model and data files in `notebooks/`; it does not copy or retrain them.
 
-The user enters:
+The API returns a ranked estimate for all crops supported by the saved model. The target is `Yield`, in `kg/ha`. Crop season and historical-yield features are derived using the same inference logic as the training notebook.
 
-- Country or area
-- Crop name
-- Average annual rainfall in millimetres
-- Pesticide usage in tonnes
-- Average temperature in degrees Celsius
+## Architecture
 
-The application predicts the yield in **hg/ha** and also converts it to **tonnes/ha**.
+- `backend/app/main.py` loads the model once during application startup and serves the frontend.
+- `backend/app/api/routes.py` defines health, metadata, and prediction endpoints.
+- `backend/app/services/model.py` loads the saved artifact, region defaults, history lookup, metrics, and dataset ranges, then prepares model inputs and ranks crop predictions.
+- `frontend/` contains the HTML, CSS, and vanilla JavaScript interface.
+- `tests/fixtures/baseline.json` contains ten scenarios with notebook-generated predictions for all 21 crops.
+- The original `app.py` Streamlit file remains in the repository.
 
-## Model
+The source files stay at these paths:
 
-The project uses an Extra Trees regression model inside a preprocessing pipeline.
+- `notebooks/artifacts/crop_yield_model.joblib`
+- `notebooks/artifacts/region_defaults.csv`
+- `notebooks/artifacts/history_lookup.csv`
+- `notebooks/artifacts/model_metrics.json`
+- `notebooks/data/crop_yield_dataset.csv`
 
-Model files:
+## Run on Windows (PowerShell)
 
-- `artifacts/crop_yield_model.joblib` — fitted model pipeline
-- `artifacts/model_metadata.json` — model settings and evaluation information
-- `Crop_Yield_Prediction.ipynb` — data processing, training, evaluation, and export notebook
-
-The saved model has the following input features:
-
-- `Area`
-- `Item`
-- `average_rain_fall_mm_per_year`
-- `pesticides_tonnes`
-- `avg_temp`
-
-Evaluation summary:
-
-- Validation R²: approximately `0.920`
-- Test R²: approximately `0.910`
-- Test MAE: approximately `13,760 hg/ha`
-
-The model predicts in `hg/ha`. To convert to tonnes/ha:
-
-```text
-tonnes/ha = hg/ha ÷ 10,000
-```
-
-## Project structure
-
-```text
-Crop_Yield_Streamlit/
-├── streamlit_app.py                 # Streamlit web application
-├── Crop_Yield_Prediction.ipynb      # Model training and export notebook
-├── requirements.txt                 # Python dependencies
-├── README.md                        # Short quick-start documentation
-├── PROJECT_README.md                # Detailed project guide
-├── data/                            # Source CSV datasets
-└── artifacts/
-    ├── crop_yield_model.joblib      # Trained model pipeline
-    ├── model_metadata.json          # Training and evaluation metadata
-    └── README.txt
-```
-
-## Requirements
-
-- Windows, macOS, or Linux
-- Python 3.9 or newer is recommended
-- Internet access for installing Python packages
-
-## Run locally on Windows
-
-Open PowerShell in the project folder, then run:
+From the project root:
 
 ```powershell
-# Create a virtual environment
-python -m venv .venv
-
-# Activate the virtual environment
-.\.venv\Scripts\Activate.ps1
-
-# Install dependencies
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-
-# Start the application
-streamlit run streamlit_app.py
+python -m venv .venv-fastapi
+.\.venv-fastapi\Scripts\Activate.ps1
+python -m pip install -r backend\requirements.txt
+uvicorn backend.app.main:app --reload
 ```
 
-If PowerShell blocks virtual environment activation, run this command first:
+Open the app at [http://127.0.0.1:8000](http://127.0.0.1:8000). Interactive API documentation is at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+## Run on macOS or Linux
+
+From the project root:
+
+```bash
+python3 -m venv .venv-fastapi
+source .venv-fastapi/bin/activate
+python -m pip install -r backend/requirements.txt
+uvicorn backend.app.main:app --reload
+```
+
+Open `http://127.0.0.1:8000` for the app and `http://127.0.0.1:8000/docs` for API documentation.
+
+## API
+
+- `GET /api/health` reports whether the model loaded.
+- `GET /api/metadata` returns model-backed categories, region defaults, fields, observed dataset ranges, and target unit.
+- `POST /api/predict` predicts all model-supported crops for a region and optional scenario overrides.
+
+Example request using the selected region's stored defaults:
+
+```json
+{
+  "region": "24 Parganas, West Bengal"
+}
+```
+
+Example response excerpt from the baseline fixture (the API returns all 21 rankings):
+
+```json
+{
+  "region": "24 Parganas, West Bengal",
+  "recommended_crop": "Sugarcane",
+  "predicted_yield": 7950.0420443091925,
+  "unit": "kg/ha",
+  "rankings": [
+    {"crop": "Sugarcane", "predicted_yield": 7950.0420443091925, "unit": "kg/ha"},
+    {"crop": "Rice", "predicted_yield": 2919.096244318761, "unit": "kg/ha"}
+  ]
+}
+```
+
+Scenario overrides are optional. Accepted keys are `temperature`, `rainfall`, `humidity`, `soil_type`, `ph`, `nitrogen`, `phosphorus`, `potassium`, `fertilizer`, and `pesticide`. Numeric ranges are checked against the observed dataset values. Unknown fields, non-finite numbers, unsupported categories, and out-of-range values are rejected.
+
+## Tests
+
+Activate the environment with the backend dependencies installed, then run:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+python -m pytest tests/test_api.py -q
 ```
 
-Streamlit will print a local URL, normally:
+The tests cover health, metadata, static frontend serving, valid and invalid requests, and prediction comparisons for every saved baseline case.
 
-```text
-http://localhost:8501
-```
+## Legacy Streamlit app
 
-## Run from Command Prompt
-
-```bat
-python -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install -r requirements.txt
-streamlit run streamlit_app.py
-```
-
-## Using the application
-
-1. Open the Streamlit page in a browser.
-2. Enter an area or country name.
-3. Enter a crop name.
-4. Provide rainfall, pesticide usage, and average temperature.
-5. Select **Predict crop yield**.
-6. Review the predicted yield in hg/ha and tonnes/ha.
-
-Area and crop values should match categories seen during training. Predictions may be unreliable for unseen or incorrectly spelled country/crop names.
-
-## Retrain or export the model
-
-1. Open `Crop_Yield_Prediction.ipynb` in VS Code or Jupyter.
-2. Make sure the CSV files in the `data/` folder are available.
-3. Run all notebook cells from top to bottom.
-4. Confirm that the notebook creates:
-   - `artifacts/crop_yield_model.joblib`
-   - `artifacts/model_metadata.json`
-
-The notebook's export cell saves the complete fitted pipeline, including preprocessing. Copy or keep both generated artifacts in the `artifacts/` folder so Streamlit can load the model.
-
-## Model limitations
-
-- The dataset is historical country/crop-level data, not farm-level survey data.
-- The model does not accept or use the year as an input.
-- It does not provide agronomy, fertilizer, pesticide, or financial recommendations.
-- Results for unseen area or crop categories may be inaccurate.
-- Weather, soil, irrigation, pests, and local farming practices are not all represented.
-- Joblib files should be loaded only from trusted sources because deserializing untrusted artifacts can execute code.
-
-## Troubleshooting
-
-### The app says that the model artifact was not found
-
-Verify that this file exists:
-
-```text
-artifacts/crop_yield_model.joblib
-```
-
-Run the export section in `Crop_Yield_Prediction.ipynb` if the file is missing.
-
-### Prediction fails
-
-- Check that the Area and Crop values are valid training categories.
-- Re-run the notebook to generate a model compatible with the current application.
-- Confirm that all dependencies are installed.
-
-### Streamlit is not recognized
-
-Activate the virtual environment and run:
-
-```powershell
-python -m pip install streamlit
-```
-
-
+The original `app.py` remains available and was not moved or edited. Its current form options and prediction inputs predate the model artifact now treated as authoritative; use the FastAPI app for the model-backed workflow.
