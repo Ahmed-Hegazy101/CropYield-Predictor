@@ -20,7 +20,6 @@ LOGGER = logging.getLogger(__name__)
 def create_app(
     database_path: Path = config.DATABASE_PATH,
     verification_sender: Callable[[str, str], None] | None = None,
-    free_prediction_limit: int = config.FREE_PREDICTION_LIMIT,
     model_runtime_factory: Callable[[], ModelRuntime] = ModelRuntime.load,
 ) -> FastAPI:
     @asynccontextmanager
@@ -28,7 +27,6 @@ def create_app(
         auth_service = AuthService(
             database_path=database_path,
             verification_sender=verification_sender,
-            free_prediction_limit=free_prediction_limit,
         )
         try:
             auth_service.initialize()

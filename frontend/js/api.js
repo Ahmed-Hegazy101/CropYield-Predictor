@@ -41,8 +41,6 @@
     me: () => request("/auth/me"),
     logout: () => request("/auth/logout", { method: "POST" }),
     history: (limit = 50, offset = 0) => request(`/history?limit=${limit}&offset=${offset}`),
-    billingStatus: () => request("/billing/status"),
-    demoUpgrade: (paymentMethod) => request("/billing/demo-upgrade", { method: "POST", body: JSON.stringify({ payment_method: paymentMethod }) }),
     requestPasswordReset: (payload) => request("/auth/password-reset/request", { method: "POST", body: JSON.stringify(payload) }),
     resetPassword: (payload) => request("/auth/password-reset/complete", { method: "POST", body: JSON.stringify(payload) }),
   };

@@ -28,7 +28,6 @@ def client(tmp_path_factory):
     test_app = create_app(
         database_path=tmp_path_factory.mktemp("cropyield-api") / "users.sqlite3",
         verification_sender=lambda email, code: codes.__setitem__(email, code),
-        free_prediction_limit=50,
     )
     with TestClient(test_app) as test_client:
         email = "model-tests@example.test"
@@ -200,12 +199,11 @@ def test_history_is_private_and_records_prediction(client):
     assert item["created_at"]
 
 
-def test_free_quota_and_demo_upgrade(tmp_path_factory):
+def test_free_predictions_are_unlimited_and_demo_upgrade(tmp_path_factory):
     codes = {}
     test_app = create_app(
         database_path=tmp_path_factory.mktemp("cropyield-quota") / "users.sqlite3",
         verification_sender=lambda email, code: codes.__setitem__(email, code),
-        free_prediction_limit=2,
     )
     with TestClient(test_app) as test_client:
         email = "quota@example.test"
@@ -224,12 +222,13 @@ def test_free_quota_and_demo_upgrade(tmp_path_factory):
         )
         assert verified.status_code == 200
         request_body = {"region": BASELINES[0]["input"]["region"]}
-        assert test_client.post("/api/predict", json=request_body).status_code == 200
-        assert test_client.post("/api/predict", json=request_body).status_code == 200
-        limited = test_client.post("/api/predict", json=request_body)
-        assert limited.status_code == 402
-        assert limited.json()["error"]["code"] == "upgrade_required"
-        assert test_client.get("/api/history").json()["total"] == 2
+        for _ in range(7):
+            assert test_client.post("/api/predict", json=request_body).status_code == 200
+        quota = test_client.get("/api/auth/me").json()["quota"]
+        assert quota["limit"] is None
+        assert quota["remaining"] is None
+        assert quota["used"] == 7
+        assert test_client.get("/api/history").json()["total"] == 7
         upgraded = test_client.post(
             "/api/billing/demo-upgrade", json={"payment_method": "mobile_wallet_demo"}
         )

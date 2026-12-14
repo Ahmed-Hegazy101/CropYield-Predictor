@@ -18,14 +18,12 @@
   const numberFormat = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 
   const authScreens = ["login-screen", "signup-screen", "verify-screen", "reset-screen"];
-  const appViews = ["dashboard-view", "history-view", "billing-view"];
+  const appViews = ["dashboard-view", "history-view"];
   let metadata;
   let user;
-  let quota;
   let fields = [];
   let verificationEmail = "";
   let resetEmail = "";
-  let selectedPaymentMethod = "card_demo";
 
   function setMessage(target, message, isError = false) {
     target.textContent = message;
@@ -57,7 +55,6 @@
       document.getElementById(viewId).hidden = viewId !== id;
     }
     if (id === "history-view") loadHistory();
-    if (id === "billing-view") loadBilling();
   }
 
   function showApiError(target, error, fallback) {
@@ -214,25 +211,16 @@
     resultContent.append(list);
   }
 
-  function renderQuota(value) {
-    quota = value;
+  function renderQuota() {
     const box = document.querySelector("#quota-summary");
     box.replaceChildren();
-    const copy = document.createElement("p");
-    copy.textContent = value.plan === "pro"
-      ? "Pro plan · Unlimited predictions"
-      : `Free plan · ${value.used} of ${value.limit} predictions used${value.remaining === 0 ? " · limit reached" : ` · ${value.remaining} remaining`}`;
-    box.append(copy);
-    const button = makeElement("button", "text-button quota-upgrade", value.plan === "pro" ? "Manage subscription" : "View plans");
-    button.type = "button";
-    button.addEventListener("click", () => showAppView("billing-view"));
-    box.append(button);
+    box.append(makeElement("p", "", "Unlimited predictions available"));
   }
 
   async function refreshAccount() {
     const account = await window.cropApi.me();
     user = account.user;
-    renderQuota(account.quota);
+    renderQuota();
     document.querySelector("#nav-user").textContent = user.full_name;
   }
 
@@ -242,7 +230,7 @@
     authShell.hidden = true;
     appShell.hidden = false;
     document.querySelector("#nav-user").textContent = user.full_name;
-    renderQuota(account.quota);
+    renderQuota();
     showAppView("dashboard-view");
     setStatus("");
     try {
@@ -325,39 +313,6 @@
     } catch (error) {
       host.replaceChildren();
       showApiError(document.querySelector("#history-status"), error, "Could not load prediction history.");
-    }
-  }
-
-  function renderBilling(status) {
-    const card = document.querySelector("#subscription-status-card");
-    card.replaceChildren();
-    const planName = status.plan === "pro" ? "Pro Plan" : "Free Plan";
-    card.append(makeElement("div", "linked-account", `${user.email} · ${planName}`));
-    const activeBox = makeElement("div", status.plan === "pro" ? "active-box" : "inactive-box");
-    activeBox.append(makeElement("strong", "", status.plan === "pro" ? "Active demo subscription" : "Free plan active"));
-    activeBox.append(makeElement("p", "", status.plan === "pro" ? "Unlimited model predictions are unlocked." : `The free plan includes ${quota.limit} predictions.`));
-    card.append(activeBox);
-    const price = makeElement("div", "renewal-box");
-    price.append(makeElement("span", "", "PLAN REFERENCE"));
-    price.append(makeElement("strong", "", `$${status.price_reference.amount}.00 / month`));
-    price.append(makeElement("small", "", "No payment is collected in this local demo."));
-    card.append(price);
-    if (status.started_at) card.append(makeElement("p", "subscription-footnote", `Activated ${new Date(status.started_at).toLocaleString()} · ${status.payment_method === "mobile_wallet_demo" ? "Mobile wallet demo" : "Card demo"}`));
-  }
-
-  async function loadBilling() {
-    const card = document.querySelector("#subscription-status-card");
-    card.replaceChildren(makeElement("p", "loading-copy", "Loading subscription…"));
-    try {
-      const [status, account] = await Promise.all([window.cropApi.billingStatus(), window.cropApi.me()]);
-      user = account.user;
-      renderQuota(account.quota);
-      renderBilling(status);
-      document.querySelector("#upgrade-button").disabled = status.plan === "pro";
-      document.querySelector("#upgrade-button").querySelector("span").textContent = status.plan === "pro" ? "Pro access active" : "Activate demo Pro";
-    } catch (error) {
-      card.replaceChildren();
-      showApiError(document.querySelector("#billing-status"), error, "Could not load subscription status.");
     }
   }
 
@@ -475,7 +430,6 @@
   document.querySelector("#logout-button").addEventListener("click", async () => {
     try { await window.cropApi.logout(); } catch { /* The server may already have expired the session. */ }
     user = undefined;
-    quota = undefined;
     predictionForm.reset();
     showAuthScreen("login-screen", "You have been signed out.");
   });
@@ -499,12 +453,7 @@
       setStatus("");
       await refreshAccount();
     } catch (error) {
-      if (error.code === "upgrade_required") {
-        setMessage(document.querySelector("#billing-status"), error.message, true);
-        showAppView("billing-view");
-      } else {
-        showApiError(statusBox, error, "The prediction could not be completed.");
-      }
+      showApiError(statusBox, error, "The prediction could not be completed.");
     } finally {
       submitButton.disabled = false;
       submitButton.querySelector("span").textContent = "Predict & compare crops";
@@ -516,32 +465,6 @@
       if (event.target.matches("input, select")) event.target.removeAttribute("aria-invalid");
     });
   }
-
-  for (const option of document.querySelectorAll("[data-payment-method]")) {
-    option.addEventListener("click", () => {
-      selectedPaymentMethod = option.dataset.paymentMethod;
-      for (const item of document.querySelectorAll("[data-payment-method]")) {
-        const selected = item === option;
-        item.classList.toggle("selected", selected);
-        item.setAttribute("aria-pressed", String(selected));
-      }
-    });
-  }
-
-  document.querySelector("#upgrade-button").addEventListener("click", async () => {
-    const button = document.querySelector("#upgrade-button");
-    button.disabled = true;
-    try {
-      const status = await window.cropApi.demoUpgrade(selectedPaymentMethod);
-      setMessage(document.querySelector("#billing-status"), "Demo Pro activated. No payment was collected.");
-      renderBilling(status);
-      await refreshAccount();
-      button.querySelector("span").textContent = "Pro access active";
-    } catch (error) {
-      showApiError(document.querySelector("#billing-status"), error, "Could not activate demo plan.");
-      button.disabled = false;
-    }
-  });
 
   initializeApp();
 })();

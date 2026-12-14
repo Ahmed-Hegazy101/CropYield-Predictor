@@ -20,7 +20,6 @@
       <nav id="app-nav" class="app-nav" aria-label="Main navigation" hidden>
         <button type="button" data-view-link="dashboard-view">Dashboard</button>
         <button type="button" data-view-link="history-view">History</button>
-        <button type="button" data-view-link="billing-view">Subscription</button>
         <span id="nav-user" class="nav-user"></span>
         <button type="button" id="logout-button" class="text-button">Sign out</button>
       </nav>
@@ -30,7 +29,7 @@
     <main id="auth-shell" class="auth-shell" hidden>
       <section id="login-screen" class="auth-card" aria-labelledby="login-title">
         <h1 id="login-title">Sign in to your account</h1>
-        <p class="auth-intro">Access your saved field profiles, yield predictions, and subscription status.</p>
+        <p class="auth-intro">Access your saved field profiles and yield predictions.</p>
         <form id="login-form" class="stack-form">
           <label for="login-email">Email address</label>
           <input id="login-email" name="email" type="email" autocomplete="email" required>
@@ -145,27 +144,6 @@
         <div id="history-list" class="history-list"><p class="loading-copy">Loading your history…</p></div>
       </section>
 
-      <section id="billing-view" class="app-view" aria-labelledby="billing-title" hidden>
-        <div class="intro"><p class="eyebrow"><span></span> ACCOUNT ACCESS &amp; BILLING</p><h1 id="billing-title">Payment &amp; subscription</h1><p class="intro-copy">Manage your plan and prediction access.</p></div>
-        <div class="billing-grid">
-          <section class="panel billing-panel">
-            <div class="panel-heading"><div class="heading-icon plant-icon" aria-hidden="true">▣</div><div><h2>Choose a demo payment option</h2><p>Activate Pro access in this local demo.</p></div><span class="section-tag">BILLING</span></div>
-            <div class="payment-options" role="group" aria-label="Demo payment option">
-              <button type="button" class="payment-option selected" data-payment-method="card_demo" aria-pressed="true">▣ &nbsp;Card demo</button>
-              <button type="button" class="payment-option" data-payment-method="mobile_wallet_demo" aria-pressed="false">▣ &nbsp;Mobile wallet demo</button>
-            </div>
-            <div class="demo-notice"><strong>Local demo checkout</strong><span>No card details are collected and no payment is processed. The $19/month figure is a design reference only.</span></div>
-            <button class="predict-button" id="upgrade-button" type="button"><span>Activate demo Pro</span><span aria-hidden="true">→</span></button>
-            <p id="billing-status" class="form-status" role="status" aria-live="polite"></p>
-            <p class="auth-switch"><button type="button" class="text-button" data-view-link="dashboard-view">Back to predictions</button></p>
-          </section>
-          <section class="panel subscription-panel">
-            <div class="panel-heading"><div class="heading-icon plant-icon" aria-hidden="true">♢</div><div><h2>Subscription status</h2><p>Linked to your account.</p></div><span class="section-tag">STATUS</span></div>
-            <div id="subscription-status-card" class="subscription-status-card"><p>Loading subscription…</p></div>
-            <div class="subscription-footnote">Demo subscription state is stored locally in the project’s SQLite database.</div>
-          </section>
-        </div>
-      </section>
       <footer class="page-footer">CropYield Predictor <span>·</span> Model estimates are decision support, not a guarantee of yield.</footer>
     </main>
   </body>

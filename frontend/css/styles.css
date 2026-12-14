@@ -63,7 +63,7 @@ button, input, select { font: inherit; }
 .nav-user { max-width: 140px; overflow: hidden; color: #354239; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .text-button { border: 0; padding: 0; background: transparent; color: var(--green-dark); font-size: 12px; font-weight: 650; cursor: pointer; text-align: left; }
 .text-button:hover { text-decoration: underline; }
-.text-button:focus-visible, .secondary-button:focus-visible, .payment-option:focus-visible { outline: 3px solid #f1ad58; outline-offset: 3px; }
+.text-button:focus-visible, .secondary-button:focus-visible { outline: 3px solid #f1ad58; outline-offset: 3px; }
 
 .auth-shell { min-height: calc(100vh - 64px); padding: 34px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .auth-card { width: min(100%, 540px); padding: clamp(24px, 5vw, 40px); border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: var(--shadow); }
@@ -137,7 +137,6 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 40px); letter-spacing: -1.5px; line-
 .global-status.error { padding: 10px 12px; border: 1px solid #efc1bd; border-radius: 8px; background: #fff4f2; color: #8d2118; }
 .quota-summary { margin: 0 0 16px; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 10px; background: #edf5eb; }
 .quota-summary p { margin: 0; color: #405046; font-size: 12px; }
-.quota-upgrade { flex: none; }
 .empty-state { min-height: 330px; padding: 36px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .empty-mark { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: var(--field); color: var(--green); font-size: 25px; }
 .empty-state h3 { margin: 15px 0 5px; font-size: 16px; }
@@ -187,29 +186,12 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 40px); letter-spacing: -1.5px; line-
 .history-inputs dt { color: var(--muted); }
 .history-inputs dd { margin: 0; overflow-wrap: anywhere; }
 .history-ranking { columns: 2; padding-left: 22px; line-height: 1.7; }
-.billing-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(290px, .8fr); align-items: start; gap: 22px; }
-.billing-panel, .subscription-panel { padding: 24px; }
-.payment-options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 20px 0; }
-.payment-option { min-height: 45px; border: 1px solid var(--line); border-radius: 9px; background: var(--field); color: #465248; font-size: 12px; font-weight: 600; cursor: pointer; }
-.payment-option.selected { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
-.demo-notice { padding: 14px; display: grid; gap: 5px; border: 1px solid #e9d6a9; border-radius: 9px; background: #fff9e9; color: #55482b; font-size: 12px; line-height: 1.5; }
-.demo-notice strong { color: #654800; }
-.subscription-status-card { display: grid; gap: 12px; padding-top: 16px; }
-.linked-account, .renewal-box { padding: 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--field); color: #354239; font-size: 12px; overflow-wrap: anywhere; }
-.active-box, .inactive-box { padding: 14px; border: 1px solid #a9d7b5; border-radius: 9px; background: #effaf1; color: var(--green-dark); font-size: 12px; }
-.inactive-box { border-color: var(--line); background: var(--field); color: #405046; }
-.active-box p, .inactive-box p { margin: 6px 0 0; color: #4b5a4f; line-height: 1.5; }
-.renewal-box { display: grid; gap: 6px; }
-.renewal-box span, .renewal-box small { color: var(--muted); font-size: 10px; }
-.renewal-box strong { font-size: 14px; }
-.subscription-footnote { color: var(--muted); font-size: 11px; line-height: 1.5; }
 
 @media (max-width: 850px) {
   .workspace { grid-template-columns: 1fr; }
   .page-shell { width: min(640px, calc(100% - 28px)); padding-top: 24px; }
   .panel { padding: 20px; }
   .empty-state { min-height: 220px; }
-  .billing-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 520px) {
@@ -230,8 +212,6 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 40px); letter-spacing: -1.5px; line-
   .history-heading { flex-direction: column; }
   .history-date { text-align: left; }
   .history-ranking { columns: 1; }
-  .billing-panel, .subscription-panel { padding: 16px; }
-  .payment-options { grid-template-columns: 1fr; }
   .intro { margin-bottom: 21px; }
   .eyebrow { font-size: 9px; }
   .intro-copy { max-width: 360px; font-size: 13px; }

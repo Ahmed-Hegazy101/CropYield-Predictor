@@ -11,7 +11,6 @@ DATASET_PATH = PROJECT_ROOT / "notebooks" / "data" / "crop_yield_dataset.csv"
 FRONTEND_PATH = PROJECT_ROOT / "frontend"
 APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
 DATABASE_PATH = Path(os.getenv("CROPYIELD_DATABASE_PATH", PROJECT_ROOT / "backend" / "crop_yield.sqlite3"))
-FREE_PREDICTION_LIMIT = int(os.getenv("FREE_PREDICTION_LIMIT", "5"))
 SESSION_TTL_HOURS = int(os.getenv("SESSION_TTL_HOURS", "168"))
 VERIFICATION_TTL_MINUTES = int(os.getenv("VERIFICATION_TTL_MINUTES", "15"))
 VERIFICATION_RESEND_SECONDS = int(os.getenv("VERIFICATION_RESEND_SECONDS", "60"))

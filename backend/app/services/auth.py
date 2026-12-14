@@ -26,16 +26,6 @@ class AuthError(Exception):
         self.status_code = status_code
 
 
-class QuotaExceeded(AuthError):
-    def __init__(self, limit: int):
-        super().__init__(
-            "upgrade_required",
-            f"Your free plan includes {limit} predictions. Upgrade to continue.",
-            402,
-        )
-        self.limit = limit
-
-
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -57,7 +47,6 @@ class AuthService:
         self,
         database_path: Path = config.DATABASE_PATH,
         verification_sender: VerificationSender | None = None,
-        free_prediction_limit: int = config.FREE_PREDICTION_LIMIT,
         session_ttl_hours: int = config.SESSION_TTL_HOURS,
         verification_ttl_minutes: int = config.VERIFICATION_TTL_MINUTES,
         verification_resend_seconds: int = config.VERIFICATION_RESEND_SECONDS,
@@ -67,7 +56,6 @@ class AuthService:
     ):
         self.database_path = database_path
         self.verification_sender = verification_sender
-        self.free_prediction_limit = free_prediction_limit
         self.session_ttl_hours = session_ttl_hours
         self.verification_ttl_minutes = verification_ttl_minutes
         self.verification_resend_seconds = verification_resend_seconds
@@ -372,12 +360,11 @@ class AuthService:
         if row is None:
             raise AuthError("authentication_required", "Sign in to continue.", 401)
         used = int(row["used"])
-        is_pro = row["plan"] == "pro"
         return {
             "plan": row["plan"],
             "used": used,
-            "limit": None if is_pro else self.free_prediction_limit,
-            "remaining": None if is_pro else max(0, self.free_prediction_limit - used),
+            "limit": None,
+            "remaining": None,
         }
 
     def predict_and_record(
@@ -389,16 +376,10 @@ class AuthService:
     ) -> dict[str, Any]:
         with connect(self.database_path) as connection:
             connection.execute("BEGIN IMMEDIATE")
-            user = connection.execute("SELECT plan FROM users WHERE id = ?", (user_id,)).fetchone()
+            user = connection.execute("SELECT id FROM users WHERE id = ?", (user_id,)).fetchone()
             if user is None:
                 connection.rollback()
                 raise AuthError("authentication_required", "Sign in to continue.", 401)
-            used = connection.execute(
-                "SELECT COUNT(*) FROM predictions WHERE user_id = ?", (user_id,)
-            ).fetchone()[0]
-            if user["plan"] == "free" and used >= self.free_prediction_limit:
-                connection.rollback()
-                raise QuotaExceeded(self.free_prediction_limit)
 
             resolved_inputs = runtime.resolve_inputs(region, overrides)
             result = runtime.predict(region, overrides)
