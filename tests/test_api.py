@@ -76,9 +76,10 @@ def test_metadata_matches_saved_categories(client):
     soil_field = next(field for field in metadata["input_fields"] if field["key"] == "soil_type")
     assert len(soil_field["options"]) == 6
     assert len(metadata["region_defaults"]) == 309
+    assert metadata["decision_support"]["ranking_basis"] == "difference_vs_historical_mean_pct descending"
 
 
-def test_valid_prediction_returns_all_ranked_crops(client):
+def test_valid_prediction_returns_all_crops_ranked_by_historical_improvement(client):
     baseline = BASELINES[0]
     response = client.post(
         "/api/predict",
@@ -90,26 +91,37 @@ def test_valid_prediction_returns_all_ranked_crops(client):
     assert len(result["rankings"]) == 21
     assert result["recommended_crop"] == result["rankings"][0]["crop"]
     assert result["predicted_yield"] == result["rankings"][0]["predicted_yield"]
-
-
-@pytest.mark.parametrize("baseline", BASELINES, ids=lambda case: case["id"])
-def test_predictions_match_notebook_baselines(client, baseline):
-    inputs = {
-        api_key: baseline["input"][feature]
-        for feature, api_key in INPUT_KEYS.items()
+    assert result["ranking_basis"] in {
+        "relative_improvement_vs_same_region_crop_historical_mean_pct",
+        "predicted_yield_fallback_no_local_benchmark",
     }
-    response = client.post(
-        "/api/predict",
-        json={"region": baseline["input"]["region"], "inputs": inputs},
-    )
-    assert response.status_code == 200
-    actual = response.json()["rankings"]
-    expected = baseline["predictions"]
-    assert [row["crop"] for row in actual] == [row["crop"] for row in expected]
-    for actual_row, expected_row in zip(actual, expected, strict=True):
-        assert actual_row["predicted_yield"] == pytest.approx(
-            expected_row["prediction"], rel=1e-7, abs=1e-6
+
+
+def test_predictions_match_notebook_baselines_independent_of_new_ranking_order(client):
+    for baseline in BASELINES:
+        inputs = {
+            api_key: baseline["input"][feature]
+            for feature, api_key in INPUT_KEYS.items()
+        }
+        response = client.post(
+            "/api/predict",
+            json={"region": baseline["input"]["region"], "inputs": inputs},
         )
+        assert response.status_code == 200
+        result = response.json()
+        actual = {row["crop"]: row for row in result["rankings"]}
+        expected = {row["crop"]: row for row in baseline["predictions"]}
+        assert set(actual) == set(expected)
+        for crop, expected_row in expected.items():
+            assert actual[crop]["predicted_yield"] == pytest.approx(
+                expected_row["prediction"], rel=1e-7, abs=1e-6
+            )
+        scored = [
+            row["difference_vs_historical_mean_pct"]
+            for row in result["rankings"]
+            if row["difference_vs_historical_mean_pct"] is not None
+        ]
+        assert scored == sorted(scored, reverse=True)
 
 
 def test_invalid_region_is_rejected(client):

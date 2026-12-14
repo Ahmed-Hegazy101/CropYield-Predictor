@@ -58,6 +58,8 @@ def predict(
     request: Request,
     user: Annotated[dict, Depends(current_user)],
 ) -> dict:
+    # The service returns all crops ranked by relative improvement over their
+    # own same-region historical mean; the complete ranking is saved to history.
     return request.app.state.auth_service.predict_and_record(
         user["id"],
         request.app.state.model_runtime,

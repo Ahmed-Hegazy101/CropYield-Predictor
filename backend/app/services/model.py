@@ -1,6 +1,7 @@
 import json
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import joblib
@@ -8,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from backend.app.core import config
+from backend.app.services.decision_support import DecisionSupportData
 
 
 LOGGER = logging.getLogger(__name__)
@@ -28,6 +30,7 @@ class ModelRuntime:
     history_lookup: dict[tuple[str, str], dict[str, Any]]
     numeric_ranges: dict[str, tuple[float, float]]
     model_metrics: dict[str, Any]
+    decision_support: DecisionSupportData
 
     @classmethod
     def load(cls) -> "ModelRuntime":
@@ -78,7 +81,22 @@ class ModelRuntime:
             if set(artifact["categories"]["Region"]) != set(defaults):
                 raise ValueError("Region defaults do not match the model's saved region categories.")
 
-            return cls(artifact, defaults, history, ranges, metrics)
+            benchmark_records = artifact.get("yield_benchmark_lookup")
+            if not benchmark_records and config.YIELD_BENCHMARK_LOOKUP_PATH.is_file():
+                benchmark_records = pd.read_csv(config.YIELD_BENCHMARK_LOOKUP_PATH).to_dict(orient="records")
+
+            latest_historical_year = artifact.get("latest_historical_year")
+            if latest_historical_year is None and "Year" in dataset:
+                latest_historical_year = int(dataset["Year"].max())
+
+            decision_support = DecisionSupportData(
+                benchmark_records=benchmark_records,
+                history_lookup=history,
+                crop_names=list(artifact["categories"]["Crop"]),
+                latest_historical_year=int(latest_historical_year) if latest_historical_year is not None else None,
+            )
+
+            return cls(artifact, defaults, history, ranges, metrics, decision_support)
         except Exception as exc:
             LOGGER.exception("Model initialization failed")
             raise ModelLoadError(f"Could not load a compatible model: {exc}") from exc
@@ -136,6 +154,12 @@ class ModelRuntime:
             },
             "input_fields": input_fields,
             "model_metrics": self.model_metrics,
+            "decision_support": {
+                "ranking_method": "Predicted yield compared with each crop's own historical mean in the selected region",
+                "ranking_basis": "difference_vs_historical_mean_pct descending",
+                "benchmark_reference_year": self.decision_support.latest_historical_year,
+                "benchmark_geography": "Same Region + Crop; no cross-region mean substitution",
+            },
         }
 
     def resolve_inputs(self, region: str, overrides: dict[str, Any]) -> dict[str, Any]:
@@ -200,16 +224,9 @@ class ModelRuntime:
             value = max(0.0, float(model.predict(frame)[0]))
             predictions.append({"crop": crop, "predicted_yield": value, "unit": self.target_unit})
 
-        predictions.sort(key=lambda item: item["predicted_yield"], reverse=True)
-        best = predictions[0]
-        return {
-            "region": region,
-            "recommended_crop": best["crop"],
-            "predicted_yield": best["predicted_yield"],
-            "unit": self.target_unit,
-            "rankings": predictions,
-        }
-
+        enriched = self.decision_support.enrich_and_rank(region, predictions)
+        enriched["unit"] = self.target_unit
+        return enriched
 
 def _api_key(model_name: str) -> str:
     mapping = {"pH": "ph", "Soil Type": "soil_type"}

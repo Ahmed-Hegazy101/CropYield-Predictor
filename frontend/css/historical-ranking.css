@@ -1,0 +1,4 @@
+.decision-meta{display:block;margin-top:.28rem;color:#68796d;font-size:.72rem;line-height:1.45;white-space:normal}
+.ranking-row.benchmark-positive .rank-number{background:#e8f5ec;color:#14733e}
+.ranking-row.benchmark-negative .rank-number{background:#f5eeee;color:#9b4545}
+.winner-caption{line-height:1.5}

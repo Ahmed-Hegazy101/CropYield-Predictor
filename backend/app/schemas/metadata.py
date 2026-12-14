@@ -1,6 +1,6 @@
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class InputFieldMetadata(BaseModel):
@@ -21,3 +21,4 @@ class MetadataResponse(BaseModel):
     region_defaults: dict[str, dict[str, Any]]
     input_fields: list[InputFieldMetadata]
     model_metrics: dict[str, Any]
+    decision_support: dict[str, Any] = Field(default_factory=dict)

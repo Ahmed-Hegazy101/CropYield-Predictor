@@ -1,0 +1,4 @@
+/* Optional standalone styles; decision-support.js injects equivalent essentials. */
+.decision-filters{margin:1rem 0;padding:1rem;border:1px solid #dce7dd;border-radius:14px;background:#f8fbf8}
+.decision-meta{display:block;margin-top:.25rem;color:#64766a;font-size:.73rem;line-height:1.45}
+.decision-filter-notice{padding:.7rem .9rem;margin:.75rem 0;border-radius:9px;background:#fff4dc;color:#795518;font-size:.85rem}
