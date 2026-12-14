@@ -1,0 +1,1016 @@
+{
+  "source": "notebooks/Crop_Yield_Prediction.ipynb cell 28 inference logic",
+  "target_unit": "kg/ha",
+  "cases": [
+    {
+      "id": "baseline_01",
+      "input": {
+        "region": "24 Parganas, West Bengal",
+        "Temperature": 25.96,
+        "Rainfall": 2710.2,
+        "Humidity": 75.9,
+        "pH": 8.0,
+        "Nitrogen": 57.65,
+        "Phosphorus": 29.3,
+        "Potassium": 22.85,
+        "Fertilizer": 109.8,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 7950.0420443091925
+        },
+        {
+          "crop": "Rice",
+          "prediction": 2919.096244318761
+        },
+        {
+          "crop": "Maize",
+          "prediction": 2755.9451833192256
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 2606.176494746084
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 2140.348415960607
+        },
+        {
+          "crop": "Barley",
+          "prediction": 1496.481160301501
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 1368.0762298896589
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 1341.4254455977452
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 1279.258705460776
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 1202.0782089084244
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 1108.9043382371578
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 1082.6256604663827
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 938.3212486306885
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 819.425827111417
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 810.2469367567024
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 801.7809635379018
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 798.8834527427374
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 794.0501609598629
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 726.6997880608682
+        },
+        {
+          "crop": "Castor",
+          "prediction": 687.629116520435
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 466.53203895080696
+        }
+      ]
+    },
+    {
+      "id": "baseline_02",
+      "input": {
+        "region": "Bellary, Karnataka",
+        "Temperature": 26.58,
+        "Rainfall": 588.1,
+        "Humidity": 58.2,
+        "pH": 6.62,
+        "Nitrogen": 139.03,
+        "Phosphorus": 73.7,
+        "Potassium": 26.54,
+        "Fertilizer": 239.28,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 8519.401906997255
+        },
+        {
+          "crop": "Rice",
+          "prediction": 4110.62246479712
+        },
+        {
+          "crop": "Maize",
+          "prediction": 3435.0828984989635
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 2175.709383564397
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 1712.77570706837
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 1449.696342838953
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 1423.224315117042
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 1303.4655273525707
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 1143.6932903087516
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 923.9158042968375
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 870.104801297381
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 857.7819006652819
+        },
+        {
+          "crop": "Barley",
+          "prediction": 848.5727870535922
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 831.969645133934
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 761.1122772315159
+        },
+        {
+          "crop": "Castor",
+          "prediction": 684.2803846987737
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 663.0654958285766
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 624.9002115401415
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 538.8981224532407
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 505.42318394986415
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 217.14056270979162
+        }
+      ]
+    },
+    {
+      "id": "baseline_03",
+      "input": {
+        "region": "Chitradurga, Karnataka",
+        "Temperature": 24.86,
+        "Rainfall": 686.7,
+        "Humidity": 63.8,
+        "pH": 6.44,
+        "Nitrogen": 73.77,
+        "Phosphorus": 42.31,
+        "Potassium": 16.15,
+        "Fertilizer": 132.23,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 10134.035984522889
+        },
+        {
+          "crop": "Rice",
+          "prediction": 3733.1183837802046
+        },
+        {
+          "crop": "Maize",
+          "prediction": 3457.6740568923906
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 1743.791532483936
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 1612.8110857850925
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 1526.6086625197172
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 1195.8291925447816
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 1063.4532149317538
+        },
+        {
+          "crop": "Castor",
+          "prediction": 954.5672452606905
+        },
+        {
+          "crop": "Barley",
+          "prediction": 927.813595129586
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 926.1636725908974
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 890.3933786488373
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 888.266278845483
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 738.1760376287422
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 644.3623061813129
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 625.6655193481308
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 604.7570282518597
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 558.8671990473086
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 544.6505579848575
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 314.8803351952141
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 311.49983383732865
+        }
+      ]
+    },
+    {
+      "id": "baseline_04",
+      "input": {
+        "region": "Garhwal, Uttarakhand",
+        "Temperature": 19.5,
+        "Rainfall": 1128.6,
+        "Humidity": 55.7,
+        "pH": 6.8,
+        "Nitrogen": 5.25,
+        "Phosphorus": 1.45,
+        "Potassium": 0.08,
+        "Fertilizer": 6.78,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 6032.014081392665
+        },
+        {
+          "crop": "Maize",
+          "prediction": 1983.5231206451979
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 1502.0610984004268
+        },
+        {
+          "crop": "Rice",
+          "prediction": 1453.0942617590633
+        },
+        {
+          "crop": "Barley",
+          "prediction": 1372.6746630512096
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 1353.6593425878136
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 1037.658122389236
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 881.9601834535524
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 784.5260284595407
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 776.6125448194113
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 765.9413956791057
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 750.2201312611087
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 726.1637606648143
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 676.0144564219817
+        },
+        {
+          "crop": "Castor",
+          "prediction": 655.6065445719211
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 609.9061077371376
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 591.6187273427396
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 550.4547265381601
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 548.4719956281931
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 468.4864330186237
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 283.78228273100706
+        }
+      ]
+    },
+    {
+      "id": "baseline_05",
+      "input": {
+        "region": "Jhalawar, Rajasthan",
+        "Temperature": 26.68,
+        "Rainfall": 518.7,
+        "Humidity": 43.4,
+        "pH": 7.6,
+        "Nitrogen": 47.89,
+        "Phosphorus": 22.13,
+        "Potassium": 0.54,
+        "Fertilizer": 70.56,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 6972.36405579551
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 3784.073010232639
+        },
+        {
+          "crop": "Barley",
+          "prediction": 3253.641006672675
+        },
+        {
+          "crop": "Maize",
+          "prediction": 2306.20535404768
+        },
+        {
+          "crop": "Rice",
+          "prediction": 2293.291108702314
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 1808.9728268926901
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 1167.0844954276056
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 987.661641850751
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 915.8925832051519
+        },
+        {
+          "crop": "Castor",
+          "prediction": 914.3338548910473
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 901.8584600753774
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 887.4569089199497
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 770.34118701145
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 724.736874650026
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 723.1245375715959
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 723.0297785764795
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 709.7026515911119
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 621.0529590617705
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 547.6234977463989
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 449.0678442371026
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 297.42431266700646
+        }
+      ]
+    },
+    {
+      "id": "baseline_06",
+      "input": {
+        "region": "Kutch, Gujarat",
+        "Temperature": 27.15,
+        "Rainfall": 507.7,
+        "Humidity": 50.5,
+        "pH": 7.94,
+        "Nitrogen": 63.0,
+        "Phosphorus": 19.81,
+        "Potassium": 3.19,
+        "Fertilizer": 85.99,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 6513.002906040924
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 3190.5275692638234
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 2358.4556617329304
+        },
+        {
+          "crop": "Castor",
+          "prediction": 2317.4020133893555
+        },
+        {
+          "crop": "Maize",
+          "prediction": 2163.4940664494356
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 1907.4830763885218
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 1428.0676998616507
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 1427.4953365604817
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 1272.1988902293508
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 1170.2624125982868
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 1148.0828968901367
+        },
+        {
+          "crop": "Rice",
+          "prediction": 883.5642034419142
+        },
+        {
+          "crop": "Barley",
+          "prediction": 880.1726759453305
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 867.7736075142036
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 855.9931448787102
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 850.3768272033042
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 848.429554241767
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 703.6631767884667
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 674.8585030899302
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 557.8842857153933
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 520.9666151736202
+        }
+      ]
+    },
+    {
+      "id": "baseline_07",
+      "input": {
+        "region": "Nanded, Maharashtra",
+        "Temperature": 27.5,
+        "Rainfall": 620.9,
+        "Humidity": 48.2,
+        "pH": 7.68,
+        "Nitrogen": 78.19,
+        "Phosphorus": 58.82,
+        "Potassium": 31.17,
+        "Fertilizer": 168.19,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 5678.221477031217
+        },
+        {
+          "crop": "Maize",
+          "prediction": 1536.896965094179
+        },
+        {
+          "crop": "Rice",
+          "prediction": 1051.9462652227999
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 1014.7614875137114
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 1002.3105092743192
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 878.0052739926055
+        },
+        {
+          "crop": "Barley",
+          "prediction": 818.4049156579781
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 785.9149978135736
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 773.1103006092737
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 733.0916387469417
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 659.4088115335611
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 592.3351755766374
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 587.9280636204222
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 573.9262182215836
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 493.0613781777556
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 469.40222114206165
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 361.9155857310605
+        },
+        {
+          "crop": "Castor",
+          "prediction": 352.61864098937997
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 339.46785442273875
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 246.4775166750334
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 218.31656954403334
+        }
+      ]
+    },
+    {
+      "id": "baseline_08",
+      "input": {
+        "region": "Ratnagiri, Maharashtra",
+        "Temperature": 27.52,
+        "Rainfall": 1625.4,
+        "Humidity": 74.7,
+        "pH": 7.0,
+        "Nitrogen": 26.32,
+        "Phosphorus": 7.87,
+        "Potassium": 5.63,
+        "Fertilizer": 39.83,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 7910.92713572544
+        },
+        {
+          "crop": "Rice",
+          "prediction": 3253.4109503783257
+        },
+        {
+          "crop": "Maize",
+          "prediction": 2569.8066678000296
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 2377.813345898589
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 1816.5127716713564
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 1510.313752421106
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 1469.7264608246007
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 1379.012228184677
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 972.391740387774
+        },
+        {
+          "crop": "Barley",
+          "prediction": 860.7659844241173
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 809.4294847259775
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 793.3350951673493
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 751.8567804822255
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 685.8669584146047
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 682.5814457777177
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 655.4363414753592
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 598.2519714758267
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 594.9823366845272
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 515.8210297696085
+        },
+        {
+          "crop": "Castor",
+          "prediction": 507.24079469495956
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 348.9562324202235
+        }
+      ]
+    },
+    {
+      "id": "baseline_09",
+      "input": {
+        "region": "Solapur, Maharashtra",
+        "Temperature": 26.45,
+        "Rainfall": 653.8,
+        "Humidity": 53.8,
+        "pH": 7.76,
+        "Nitrogen": 81.77,
+        "Phosphorus": 39.59,
+        "Potassium": 30.81,
+        "Fertilizer": 152.17,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 8963.919674430601
+        },
+        {
+          "crop": "Maize",
+          "prediction": 2106.611228323546
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 1314.3792644529312
+        },
+        {
+          "crop": "Barley",
+          "prediction": 1123.722021081233
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 1118.5290659577606
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 920.1046503354091
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 808.2169553760875
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 706.9356874827482
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 576.1256765847991
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 557.630250670522
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 554.6510581985104
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 546.3847362717476
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 522.6317043339857
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 429.33836368321505
+        },
+        {
+          "crop": "Castor",
+          "prediction": 428.9477099073924
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 418.5240383734076
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 417.2295100699936
+        },
+        {
+          "crop": "Rice",
+          "prediction": 416.72403322402374
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 410.56415405133197
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 405.1139582754603
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 293.0635732388933
+        }
+      ]
+    },
+    {
+      "id": "baseline_10",
+      "input": {
+        "region": "Yeotmal, Maharashtra",
+        "Temperature": 27.39,
+        "Rainfall": 708.6,
+        "Humidity": 50.0,
+        "pH": 7.6,
+        "Nitrogen": 49.08,
+        "Phosphorus": 32.44,
+        "Potassium": 18.82,
+        "Fertilizer": 100.34,
+        "Pesticide": 0.24
+      },
+      "predictions": [
+        {
+          "crop": "Sugarcane",
+          "prediction": 5722.608361471165
+        },
+        {
+          "crop": "Maize",
+          "prediction": 1853.320890227454
+        },
+        {
+          "crop": "Wheat",
+          "prediction": 1176.828770337254
+        },
+        {
+          "crop": "Groundnut",
+          "prediction": 1037.0237666535827
+        },
+        {
+          "crop": "Rice",
+          "prediction": 933.2367002395494
+        },
+        {
+          "crop": "Pigeonpea",
+          "prediction": 876.9101083422695
+        },
+        {
+          "crop": "Safflower",
+          "prediction": 832.0336019142196
+        },
+        {
+          "crop": "Chickpea",
+          "prediction": 812.8976886597316
+        },
+        {
+          "crop": "Sorghum (Rabi)",
+          "prediction": 807.4027523993009
+        },
+        {
+          "crop": "Soybean",
+          "prediction": 783.0104044518141
+        },
+        {
+          "crop": "Barley",
+          "prediction": 780.6433200197505
+        },
+        {
+          "crop": "Sunflower",
+          "prediction": 739.5370198718796
+        },
+        {
+          "crop": "Finger Millet",
+          "prediction": 730.742677639669
+        },
+        {
+          "crop": "Pearl Millet",
+          "prediction": 650.7852362983194
+        },
+        {
+          "crop": "Rapeseed & Mustard",
+          "prediction": 639.7261771409399
+        },
+        {
+          "crop": "Castor",
+          "prediction": 605.289790142155
+        },
+        {
+          "crop": "Sorghum (Kharif)",
+          "prediction": 568.3630481022004
+        },
+        {
+          "crop": "Minor Pulses",
+          "prediction": 385.7237883079237
+        },
+        {
+          "crop": "Linseed",
+          "prediction": 382.756476346475
+        },
+        {
+          "crop": "Sesamum",
+          "prediction": 269.11553615734306
+        },
+        {
+          "crop": "Cotton",
+          "prediction": 256.8652035794
+        }
+      ]
+    }
+  ]
+}

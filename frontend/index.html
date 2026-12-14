@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f7f3">
+    <title>CropYield Predictor</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/historical-ranking.css">
+
+    <script src="/js/api.js" defer></script>
+    <script src="/js/app.js" defer></script>
+    <script src="/js/historical-ranking.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="CropYield Predictor home">
+        <span class="brand-mark" aria-hidden="true">◔</span>
+        <span class="brand-name">CropYield Predictor</span>
+        <span class="brand-tag">ML decision support</span>
+      </a>
+      <nav id="app-nav" class="app-nav" aria-label="Main navigation" hidden>
+        <button type="button" data-view-link="dashboard-view">Dashboard</button>
+        <button type="button" data-view-link="history-view">History</button>
+        <span id="nav-user" class="nav-user"></span>
+        <button type="button" id="logout-button" class="text-button">Sign out</button>
+      </nav>
+      <span id="header-note" class="header-note">HISTORICAL AGRICULTURAL DATA</span>
+    </header>
+
+    <main id="auth-shell" class="auth-shell" hidden>
+      <section id="login-screen" class="auth-card" aria-labelledby="login-title">
+        <h1 id="login-title">Sign in to your account</h1>
+        <p class="auth-intro">Access your saved field profiles and yield predictions.</p>
+        <form id="login-form" class="stack-form">
+          <label for="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required>
+          <div class="label-row"><label for="login-password">Password</label><button type="button" class="text-button" data-show-screen="reset-screen">Forgot password?</button></div>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8">
+          <label class="check-row"><input type="checkbox" name="remember"> Remember me on this device</label>
+          <button class="predict-button" type="submit"><span>Sign in</span><span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-divider"></div>
+        <p class="auth-switch">New to CropYield Predictor? <button type="button" class="text-button" data-show-screen="signup-screen">Create an account</button></p>
+        <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="signup-screen" class="auth-card" aria-labelledby="signup-title" hidden>
+        <h1 id="signup-title">Create your account</h1>
+        <p class="auth-intro">Start exploring model-backed crop yield estimates.</p>
+        <form id="signup-form" class="stack-form">
+          <label for="signup-name">Full name</label>
+          <input id="signup-name" name="full_name" autocomplete="name" required minlength="2" maxlength="120">
+          <label for="signup-email">Email</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" required>
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="8">
+          <small>Use at least 8 characters.</small>
+          <label for="signup-confirm">Confirm password</label>
+          <input id="signup-confirm" name="confirm_password" type="password" autocomplete="new-password" required minlength="8">
+          <label class="check-row"><input type="checkbox" name="terms_accepted" required> I agree to the terms</label>
+          <button class="predict-button" type="submit"><span>Create account</span><span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-divider"></div>
+        <p class="auth-switch">Already have an account? <button type="button" class="text-button" data-show-screen="login-screen">Sign in</button></p>
+        <p class="form-status" id="signup-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="verify-screen" class="auth-card verify-card" aria-labelledby="verify-title" hidden>
+        <div class="verify-icon" aria-hidden="true">✉</div>
+        <h1 id="verify-title">Verify your email</h1>
+        <p class="auth-intro">We sent a six-digit code to <strong id="verification-email"></strong>.</p>
+        <form id="verify-form" class="stack-form">
+          <label for="verification-code">6-digit verification code</label>
+          <input id="verification-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+          <button class="predict-button" type="submit"><span>Verify email</span><span aria-hidden="true">✓</span></button>
+        </form>
+        <p class="dev-code-note">Local development mode: the code is printed in the backend terminal.</p>
+        <p class="auth-switch">Didn’t receive the code? <button id="resend-code" type="button" class="text-button">Resend code</button></p>
+        <p class="form-status" id="verify-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="reset-screen" class="auth-card" aria-labelledby="reset-title" hidden>
+        <h1 id="reset-title">Reset your password</h1>
+        <p class="auth-intro">Request a code, then choose a new password.</p>
+        <form id="reset-request-form" class="stack-form">
+          <label for="reset-email">Email address</label>
+          <input id="reset-email" type="email" required>
+          <button class="secondary-button" type="submit">Send reset code</button>
+        </form>
+        <form id="reset-complete-form" class="stack-form" hidden>
+          <label for="reset-code">6-digit reset code</label>
+          <input id="reset-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+          <label for="new-password">New password</label>
+          <input id="new-password" type="password" minlength="8" required>
+          <button class="predict-button" type="submit">Update password</button>
+        </form>
+        <p class="dev-code-note">Local development mode: reset codes are printed in the backend terminal.</p>
+        <p class="auth-switch"><button type="button" class="text-button" data-show-screen="login-screen">Back to sign in</button></p>
+        <p class="form-status" id="reset-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <p id="auth-global-status" class="global-status" role="status" aria-live="polite"></p>
+    </main>
+
+    <main id="app-shell" class="page-shell" hidden>
+      <section id="dashboard-view" class="app-view" aria-labelledby="page-title">
+        <div class="intro">
+          <p class="eyebrow"><span></span> INTELLIGENT AGRICULTURAL PLANNING</p>
+          <h1 id="page-title">Crop Yield Prediction</h1>
+          <p class="intro-copy">Explore model estimates for crops under your selected region, soil, and growing conditions.</p>
+        </div>
+        <div id="global-status" class="global-status" role="status" aria-live="polite"></div>
+        <div id="quota-summary" class="quota-summary" aria-live="polite"></div>
+        <div class="workspace">
+          <section class="panel input-panel" aria-labelledby="inputs-title">
+            <div class="panel-heading">
+              <div class="heading-icon plant-icon" aria-hidden="true">♧</div>
+              <div><h2 id="inputs-title">Field &amp; climate inputs</h2><p>Set conditions for your prediction scenario.</p></div>
+              <span class="section-tag">INPUT</span>
+            </div>
+            <form id="prediction-form" novalidate>
+              <div class="field-grid" id="input-fields"><p class="loading-copy">Loading model inputs…</p></div>
+              <p class="range-note">Numeric limits reflect values observed in the project dataset.</p>
+              <button class="predict-button" id="predict-button" type="submit" disabled><span>Predict &amp; compare crops</span><span aria-hidden="true">→</span></button>
+              <p class="privacy-note"><span aria-hidden="true">✓</span> Your prediction is saved to your private history.</p>
+              <section class="scenario-builder" aria-labelledby="scenario-title">
+                <div class="scenario-builder-heading">
+                  <div><h3 id="scenario-title">Compare field conditions</h3><p>Save a set of conditions, adjust the inputs, then save another to compare their crop estimates.</p></div>
+                </div>
+                <div class="scenario-actions">
+                  <button class="secondary-button" id="add-scenario-button" type="button" disabled>Add current conditions</button>
+                  <button class="predict-button" id="compare-scenarios-button" type="button" disabled>Compare scenarios</button>
+                </div>
+                <p class="scenario-limit">Compare 2–4 scenarios. Each scenario prediction is saved separately to your private history.</p>
+                <div id="scenario-list" class="scenario-list" aria-live="polite"></div>
+              </section>
+            </form>
+          </section>
+          <section class="panel results-panel" aria-labelledby="results-title">
+            <div class="panel-heading">
+              <div class="heading-icon result-icon" aria-hidden="true">✣</div>
+              <div><h2 id="results-title">Recommended crops</h2><p id="results-subtitle">Run a prediction to see the model ranking.</p></div>
+              <span class="section-tag">RESULTS</span>
+            </div>
+            <div id="result-content" aria-live="polite">
+              <div class="empty-state"><span class="empty-mark" aria-hidden="true">↗</span><h3>Your crop comparison will appear here</h3><p>Choose a region and review the model-backed defaults before predicting.</p></div>
+            </div>
+            <p class="limitation-note"><span aria-hidden="true">ⓘ</span> Estimates use historical yield patterns through 2017. Actual results can vary with local conditions and farming practices.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="history-view" class="app-view" aria-labelledby="history-title" hidden>
+        <div class="intro"><p class="eyebrow"><span></span> YOUR ACCOUNT</p><h1 id="history-title">Prediction history</h1><p class="intro-copy">Review model predictions saved to your account.</p></div>
+        <div id="history-status" class="global-status" role="status" aria-live="polite"></div>
+        <div id="history-list" class="history-list"><p class="loading-copy">Loading your history…</p></div>
+      </section>
+
+      <footer class="page-footer">CropYield Predictor <span>·</span> Model estimates are decision support, not a guarantee of yield.</footer>
+    </main>
+  </body>
+</html>
