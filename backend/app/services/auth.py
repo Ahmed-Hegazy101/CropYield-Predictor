@@ -6,6 +6,7 @@ import secrets
 import smtplib
 import ssl
 import sqlite3
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from pathlib import Path
@@ -77,6 +78,36 @@ class AuthService:
             self.verification_sender(email, code)
             return
 
+        if config.RESEND_API_KEY:
+            if not config.SMTP_SENDER:
+                raise RuntimeError("Configure SMTP_SENDER as a verified Resend sender.")
+            payload = json.dumps(
+                {
+                    "from": config.SMTP_SENDER,
+                    "to": [email],
+                    "subject": "Your CropYield Predictor verification code",
+                    "text": (
+                        f"Your CropYield Predictor verification code is {code}. "
+                        f"It expires in {self.verification_ttl_minutes} minutes."
+                    ),
+                }
+            ).encode("utf-8")
+            request = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {config.RESEND_API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(request, timeout=15) as response:
+                if not 200 <= response.status < 300:
+                    raise RuntimeError(
+                        f"Resend email API returned HTTP {response.status}."
+                    )
+            return
+
         if config.SMTP_HOST and config.SMTP_SENDER:
             message = EmailMessage()
             message["Subject"] = "Your CropYield Predictor verification code"
@@ -105,7 +136,10 @@ class AuthService:
             return
 
         if self.app_env == "production":
-            raise RuntimeError("Configure SMTP to send verification email in production.")
+            raise RuntimeError(
+                "Configure an email API or SMTP settings to send "
+                "verification email in production."
+            )
         LOGGER.warning("Local verification code for %s: %s", email, code)
 
     def _new_verification_code(self, email: str) -> tuple[str, str, str, str]:

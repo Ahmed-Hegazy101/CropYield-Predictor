@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from unittest.mock import patch
 from wsgiref.util import setup_testing_defaults
 
 import pytest
@@ -7,6 +8,8 @@ from a2wsgi import ASGIMiddleware
 from fastapi.testclient import TestClient
 
 from backend.app.main import create_app, initialize_application_state
+from backend.app.services import auth as auth_service_module
+from backend.app.services.auth import AuthService
 
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "baseline.json"
@@ -78,6 +81,43 @@ def test_wsgi_bridge_initializes_application_without_asgi_lifespan(tmp_path):
 
     assert response_data["status"] == "200 OK"
     assert json.loads(body) == {"status": "ok", "model_loaded": True}
+
+
+def test_verification_email_uses_resend_api_when_key_is_configured(
+    monkeypatch, tmp_path
+):
+    class Response:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc_value, traceback):
+            return False
+
+    monkeypatch.setattr(auth_service_module.config, "RESEND_API_KEY", "test-api-key")
+    monkeypatch.setattr(
+        auth_service_module.config, "SMTP_SENDER", "CropYield <verified@example.com>"
+    )
+    service = AuthService(database_path=tmp_path / "users.sqlite3")
+
+    with patch(
+        "backend.app.services.auth.urllib.request.urlopen", return_value=Response()
+    ) as urlopen:
+        service._send_verification("farmer@example.com", "123456")
+
+    request = urlopen.call_args.args[0]
+    assert request.full_url == "https://api.resend.com/emails"
+    assert request.get_header("Authorization") == "Bearer test-api-key"
+    assert json.loads(request.data) == {
+        "from": "CropYield <verified@example.com>",
+        "to": ["farmer@example.com"],
+        "subject": "Your CropYield Predictor verification code",
+        "text": (
+            "Your CropYield Predictor verification code is 123456. "
+            "It expires in 15 minutes."
+        ),
+    }
 
 
 def test_frontend_is_served_by_the_same_app(client):

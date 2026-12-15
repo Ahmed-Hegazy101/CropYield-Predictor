@@ -36,3 +36,4 @@ SMTP_USERNAME = os.getenv("SMTP_USERNAME")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
 SMTP_SENDER = os.getenv("SMTP_SENDER")
 SMTP_USE_SSL = os.getenv("SMTP_USE_SSL", "false").lower() == "true"
+RESEND_API_KEY = os.getenv("RESEND_API_KEY")
