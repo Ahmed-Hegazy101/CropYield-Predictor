@@ -1,8 +1,15 @@
 from pathlib import Path
 import os
 
+from dotenv import load_dotenv
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+# Load .env from the project root when running locally. Real environment
+# variables (Docker --env-file, hosting platform settings) take priority
+# because load_dotenv does not override variables that are already set.
+load_dotenv(PROJECT_ROOT / ".env")
 
 MODEL_PATH = PROJECT_ROOT / "notebooks" / "artifacts" / "crop_yield_model.joblib"
 REGION_DEFAULTS_PATH = PROJECT_ROOT / "notebooks" / "artifacts" / "region_defaults.csv"
