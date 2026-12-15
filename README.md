@@ -58,7 +58,7 @@ PythonAnywhere currently documents Python versions through 3.13. Create the web 
 1. In a PythonAnywhere Bash console, clone the `deploy/pythonanywhere` branch and install the backend dependencies:
 
    ```bash
-   git clone --branch deploy/pythonanywhere https://github.com/Ahmed-Hegazy101/CropYield-Predictor.git
+   git clone --branch deploy/pythonanywhere-resend https://github.com/Ahmed-Hegazy101/CropYield-Predictor.git
    cd CropYield-Predictor
    mkvirtualenv crop-yield-venv --python=/usr/local/bin/python3.13
    python -m pip install -r backend/requirements.txt
@@ -107,7 +107,7 @@ PythonAnywhere currently documents Python versions through 3.13. Create the web 
 
 The SQLite database is deliberately placed outside the cloned repository so it remains writable and is not mixed with Git updates. Signup and password-reset email require either a working email API key or working SMTP settings. Billing in this codebase is demo-only and does not collect payments.
 
-For updates, pull `deploy/pythonanywhere` in the Bash console, reinstall backend requirements if they changed, and reload the web app. See PythonAnywhere's [Python version](https://help.pythonanywhere.com/pages/PythonVersions/), [virtualenv](https://help.pythonanywhere.com/pages/VirtualEnvForWebsites/), and [manual web app configuration](https://help.pythonanywhere.com/pages/Flask/) guides.
+For updates, pull `deploy/pythonanywhere-resend` in the Bash console, reinstall backend requirements if they changed, and reload the web app. See PythonAnywhere's [Python version](https://help.pythonanywhere.com/pages/PythonVersions/), [virtualenv](https://help.pythonanywhere.com/pages/VirtualEnvForWebsites/), and [manual web app configuration](https://help.pythonanywhere.com/pages/Flask/) guides.
 
 ## API
 
