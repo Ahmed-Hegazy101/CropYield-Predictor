@@ -1,10 +1,12 @@
 import json
 from pathlib import Path
+from wsgiref.util import setup_testing_defaults
 
 import pytest
+from a2wsgi import ASGIMiddleware
 from fastapi.testclient import TestClient
 
-from backend.app.main import create_app
+from backend.app.main import create_app, initialize_application_state
 
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "baseline.json"
@@ -52,6 +54,30 @@ def test_health_reports_loaded_model(client):
     response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "model_loaded": True}
+
+
+def test_wsgi_bridge_initializes_application_without_asgi_lifespan(tmp_path):
+    test_app = create_app(database_path=tmp_path / "users.sqlite3")
+
+    initialize_application_state(
+        test_app,
+        database_path=tmp_path / "users.sqlite3",
+        model_runtime_factory=lambda: "loaded-runtime",
+    )
+    wsgi_app = ASGIMiddleware(test_app)
+    environ = {}
+    setup_testing_defaults(environ)
+    environ["PATH_INFO"] = "/api/health"
+    response_data = {}
+
+    def start_response(status, headers, exc_info=None):
+        response_data["status"] = status
+        response_data["headers"] = headers
+
+    body = b"".join(wsgi_app(environ, start_response))
+
+    assert response_data["status"] == "200 OK"
+    assert json.loads(body) == {"status": "ok", "model_loaded": True}
 
 
 def test_frontend_is_served_by_the_same_app(client):

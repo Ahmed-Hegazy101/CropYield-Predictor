@@ -49,6 +49,61 @@ uvicorn backend.app.main:app --reload
 
 Open `http://127.0.0.1:8000` for the app and `http://127.0.0.1:8000/docs` for API documentation.
 
+## Deploy on PythonAnywhere
+
+The primary dashboard is the FastAPI app; `app.py` is a legacy Streamlit version. PythonAnywhere web apps use WSGI, so this repository includes `pythonanywhere_wsgi.py`, which adapts FastAPI through `a2wsgi` and initializes the model/database because a WSGI server does not run ASGI lifespan events.
+
+PythonAnywhere currently documents Python versions through 3.13. Create the web app and virtual environment with the same available version (3.13 is recommended):
+
+1. In a PythonAnywhere Bash console, clone the `deploy/pythonanywhere` branch and install the backend dependencies:
+
+   ```bash
+   git clone --branch deploy/pythonanywhere https://github.com/Ahmed-Hegazy101/CropYield-Predictor.git
+   cd CropYield-Predictor
+   mkvirtualenv crop-yield-venv --python=/usr/local/bin/python3.13
+   python -m pip install -r backend/requirements.txt
+   mkdir -p ~/.local/share/cropyield
+   ```
+
+   If `/usr/local/bin/python3.13` is not present in your account's system image, use the Python 3.13 executable shown in PythonAnywhere's Python versions documentation.
+
+2. In the **Web** tab, add a **Manual Configuration** web app using the same Python version. Set its virtualenv to `crop-yield-venv`.
+
+3. Edit the WSGI configuration file linked from the Web tab. Add the following before importing the application, replacing `USERNAME` and the SMTP placeholders with your own values:
+
+   ```python
+   import os
+   import sys
+
+   project_home = "/home/USERNAME/CropYield-Predictor"
+   if project_home not in sys.path:
+       sys.path.insert(0, project_home)
+
+   os.environ["APP_ENV"] = "production"
+   os.environ["APP_SECRET"] = "replace-with-a-long-random-secret"
+   os.environ["CROPYIELD_DATABASE_PATH"] = (
+       "/home/USERNAME/.local/share/cropyield/crop_yield.sqlite3"
+   )
+   os.environ["SMTP_HOST"] = "your-smtp-host"
+   os.environ["SMTP_PORT"] = "587"
+   os.environ["SMTP_USERNAME"] = "your-smtp-username"
+   os.environ["SMTP_PASSWORD"] = "your-smtp-password"
+   os.environ["SMTP_SENDER"] = "verified-sender@example.com"
+   os.environ["SMTP_USE_SSL"] = "false"
+
+   from pythonanywhere_wsgi import application
+   ```
+
+   Generate the application secret on the host with `python -c "import secrets; print(secrets.token_urlsafe(48))"` and paste it into the WSGI configuration. Keep the WSGI configuration and SMTP credentials out of Git; do not upload the local `.env` file. For SMTP port 465, set `SMTP_USE_SSL` to `"true"`; for STARTTLS on port 587, use `"false"`.
+
+4. In the Web tab, set the **Source code** and **Working directory** to `/home/USERNAME/CropYield-Predictor`, select the virtualenv, and reload the web app.
+
+5. Check `https://USERNAME.pythonanywhere.com/api/health`. A successful startup returns `{"status":"ok","model_loaded":true}`. Then check `/` and complete a signup/verification, login, prediction, and history flow. If startup fails, inspect the Web tab's error log; missing model files, a bad virtualenv, missing production `APP_SECRET`, and SMTP configuration are common causes.
+
+The SQLite database is deliberately placed outside the cloned repository so it remains writable and is not mixed with Git updates. Signup and password-reset email require working SMTP settings. Billing in this codebase is demo-only and does not collect payments.
+
+For updates, pull `deploy/pythonanywhere` in the Bash console, reinstall backend requirements if they changed, and reload the web app. See PythonAnywhere's [Python version](https://help.pythonanywhere.com/pages/PythonVersions/), [virtualenv](https://help.pythonanywhere.com/pages/VirtualEnvForWebsites/), and [manual web app configuration](https://help.pythonanywhere.com/pages/Flask/) guides.
+
 ## API
 
 - `GET /api/health` reports whether the model loaded.

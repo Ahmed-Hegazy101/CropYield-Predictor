@@ -17,6 +17,24 @@ from backend.app.services.model import ModelLoadError, ModelRuntime, PredictionI
 LOGGER = logging.getLogger(__name__)
 
 
+def initialize_application_state(
+    application: FastAPI,
+    database_path: Path = config.DATABASE_PATH,
+    verification_sender: Callable[[str, str], None] | None = None,
+    model_runtime_factory: Callable[[], ModelRuntime] = ModelRuntime.load,
+) -> None:
+    auth_service = AuthService(
+        database_path=database_path,
+        verification_sender=verification_sender,
+    )
+    try:
+        auth_service.initialize()
+        application.state.model_runtime = model_runtime_factory()
+        application.state.auth_service = auth_service
+    except (ModelLoadError, RuntimeError) as exc:
+        raise RuntimeError(f"Crop yield application startup failed: {exc}") from exc
+
+
 def create_app(
     database_path: Path = config.DATABASE_PATH,
     verification_sender: Callable[[str, str], None] | None = None,
@@ -24,16 +42,12 @@ def create_app(
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI):
-        auth_service = AuthService(
+        initialize_application_state(
+            application,
             database_path=database_path,
             verification_sender=verification_sender,
+            model_runtime_factory=model_runtime_factory,
         )
-        try:
-            auth_service.initialize()
-            application.state.model_runtime = model_runtime_factory()
-            application.state.auth_service = auth_service
-        except (ModelLoadError, RuntimeError) as exc:
-            raise RuntimeError(f"Crop yield application startup failed: {exc}") from exc
         yield
         application.state.model_runtime = None
         application.state.auth_service = None
