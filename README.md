@@ -41,7 +41,7 @@ CropYield-Predictor/
 │   ├── ARCHITECTURE.md
 │   ├── USER_GUIDE.md
 │   └── API_DOCUMENTATION.md
-├── app.py                 # Legacy Streamlit application
+│                
 └── README.md
 ```
 
